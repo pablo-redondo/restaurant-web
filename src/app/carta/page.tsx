@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import AnimateIn from '@/components/AnimateIn';
+import CabeceraFoto from '@/components/CabeceraFoto';
 import CartaCategoryNav from '@/components/CartaCategoryNav';
-import { CopaVino, Manzana, Plato } from '@/components/mesa/Vajilla';
-import { CARTA } from '@/lib/carta';
+import { CARTA, type SeccionId } from '@/lib/carta';
 
 export const metadata: Metadata = {
   title: 'Carta',
@@ -11,96 +13,82 @@ export const metadata: Metadata = {
     title: 'Carta · Restaurante Marqués',
     description: 'Cocina de temporada con ingredientes de mercado seleccionados cada mañana. Ver la carta completa.',
     url: '/carta',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Restaurante Marqués' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Restaurante Marqués' }],
   },
 };
 
-const COLOR = {
-  entrantes: { fondo: 'bg-manzana text-tinta', raya: 'border-tinta/25', tag: 'bg-tinta text-white' },
-  pescados:  { fondo: 'bg-rosa text-tinta',    raya: 'border-tinta/25', tag: 'bg-tinta text-white' },
-  carnes:    { fondo: 'bg-tomate text-white',  raya: 'border-white/40', tag: 'bg-white text-tinta' },
-  postres:   { fondo: 'bg-botella text-white', raya: 'border-white/30', tag: 'bg-white text-tinta' },
-} as const;
+/** Cada sección con su color: huerta, mar, tierra y dulce. */
+const COLOR: Record<SeccionId, { fondo: string; acento: string }> = {
+  entrantes: { fondo: '#F1F4EB', acento: '#4C732B' },
+  pescados:  { fondo: '#E9F2F4', acento: '#266B7A' },
+  carnes:    { fondo: '#F7EEEA', acento: '#A34B2B' },
+  postres:   { fondo: '#F8F1E6', acento: '#8F5A18' },
+};
 
 export default function CartaPage() {
   return (
     <>
-      <header className="margen bg-white pb-12 pt-32 sm:pb-16 sm:pt-40">
-        <div className="mx-auto flex max-w-sala flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <h1 className="cartel cartel-xl">La carta</h1>
-          <p className="max-w-[360px] pb-2">
-            Ingredientes de mercado elegidos cada mañana. La carta cambia con cada estación.
-            Precios en euros, IVA incluido.
-          </p>
-        </div>
-      </header>
+      <CabeceraFoto
+        titulo="Nuestra carta" encuadre="50% 62%"
+        texto="Ingredientes de mercado seleccionados cada mañana. Carta renovada con cada estación."
+      />
+      <CartaCategoryNav categories={CARTA.map(({ id, titulo }) => ({ id, title: titulo }))} />
 
-      <div>
-        {CARTA.map(({ id, titulo, lema, platos }) => {
-          const c = COLOR[id];
-          return (
-            <section key={id} id={id} aria-labelledby={`t-${id}`} className={`${c.fondo} scroll-mt-0 overflow-x-clip`}>
-              <div className="margen mx-auto grid max-w-[1416px] gap-x-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                {/* El plato se queda a la vista y rueda mientras se lee la lista */}
-                <div className="relative pt-16 lg:pb-32 lg:pt-28">
-                  <div className="lg:sticky lg:top-28">
-                    <h2 id={`t-${id}`} className="cartel cartel-lg">{titulo}</h2>
-                    <p className="mt-3 text-[19px] font-bold">{lema}</p>
-                    <div className="absolute -right-24 top-10 w-[230px] sm:-right-12 sm:w-[300px] lg:relative lg:right-auto lg:top-auto lg:-ml-[5%] lg:mt-8 lg:w-[min(92%,calc(100vh-330px))] lg:min-w-[380px]">
-                      <Plato id={id} className="scroll-rodar w-full" />
-                    </div>
+      {CARTA.map(({ id, lema, titulo, platos }) => (
+        <section
+          key={id} id={id} aria-labelledby={`t-${id}`} className="margen scroll-mt-[128px] py-16 sm:py-24"
+          style={{ backgroundColor: COLOR[id].fondo, '--acento': COLOR[id].acento } as React.CSSProperties}
+        >
+          <div className="sala grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <AnimateIn className="self-start lg:sticky lg:top-[180px]">
+              <h2 id={`t-${id}`} className="titulo titulo-lg text-[color:var(--acento)]">{titulo}</h2>
+              <p className="mt-3 text-[18px] text-texto">{lema}</p>
+            </AnimateIn>
+            <ul className="border-t border-forest/20">
+              {platos.map(p => (
+                <li key={p.nombre} className="group border-b border-forest/20 py-6 sm:py-7">
+                  <div className="flex items-baseline justify-between gap-6">
+                    <h3 className="titulo text-[clamp(20px,2vw,27px)] !leading-[1.2] text-forest transition-colors duration-200 group-hover:text-[color:var(--acento)]">{p.nombre}</h3>
+                    <p className="titulo shrink-0 text-[clamp(20px,2vw,27px)] tabular-nums text-[color:var(--acento)]">{p.precio} €</p>
                   </div>
-                </div>
-
-                <ul className="pb-28 pt-24 sm:pt-32 lg:pt-28">
-                  {platos.map(p => (
-                    <li key={p.nombre} className={`group border-b-2 py-6 first:border-t-2 ${c.raya}`}>
-                      <div className="flex items-start justify-between gap-6">
-                        <h3 className="cartel cartel-sm transition-[font-stretch] duration-500 ease-[cubic-bezier(.2,.9,.2,1)] lg:group-hover:[font-stretch:74%]">
-                          {p.nombre}
-                        </h3>
-                        <p className="cartel cartel-sm shrink-0 tabular-nums">{p.precio} €</p>
-                      </div>
-                      <p className="mt-2.5 max-w-[34em]">{p.desc}</p>
-                      {p.tag && (
-                        <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-bold ${c.tag}`}>
-                          {p.tag === 'Firma' && <Manzana plana="currentColor" className="h-3.5 w-3.5" />}
-                          {p.tag === 'Firma' ? 'Plato firma' : p.tag}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          );
-        })}
-        <CartaCategoryNav categories={CARTA.map(({ id, titulo }) => ({ id, title: titulo }))} />
-      </div>
-
-      {/* Bodega y alérgenos */}
-      <section className="grid lg:grid-cols-[1.35fr_1fr]">
-        <div className="margen relative overflow-hidden bg-[#5C0B22] py-20 text-white sm:py-28">
-          <CopaVino className="absolute -bottom-[22%] -right-[14%] w-[62%] max-w-[560px]" />
-          <div className="relative max-w-[560px]">
-            <h2 className="cartel cartel-lg">200 vinos en la bodega</h2>
-            <p className="mt-6 max-w-[22em] text-[19px]">
-              Más de doscientas referencias y un sumiller en sala que te ayuda a elegir.
-            </p>
-            <Link href="/reservations" className="btn btn-blanco mt-8">Reservar mesa</Link>
+                  <p className="mt-2 max-w-[38em] text-[16px] leading-[1.65] text-texto">
+                    {p.desc}
+                  </p>
+                  {p.tag && (
+                    <p className={`mt-3 inline-block rounded-btn px-2.5 py-1 text-[14px] font-semibold ${p.tag === 'Firma' ? 'bg-forest text-lime' : 'bg-white text-forest'}`}>
+                      {p.tag === 'Firma' ? 'Plato firma del chef' : p.tag}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-        <div className="margen flex flex-col justify-between gap-10 bg-white py-20 sm:py-28 lg:!px-14">
+        </section>
+      ))}
+
+      {/* Bodega */}
+      <section className="margen relative overflow-hidden bg-noche py-20 text-white sm:py-28">
+        <Image src="/hero.webp" alt="" fill sizes="(min-width: 768px) 100vw, 120vw" className="max-md:origin-top-left max-md:scale-[1.18] object-cover object-[50%_70%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(8,18,12,.93)_0%,rgba(8,18,12,.7)_55%,rgba(8,18,12,.25)_100%)]" />
+        <AnimateIn className="sala relative">
+          <h2 className="titulo titulo-lg">Bodega con más de{' '}<br className="hidden sm:block" /><span className="text-lime">200 referencias</span></h2>
+          <p className="mt-6 text-[18px] text-forest-100">Nuestro sumiller te asesora en sala.</p>
+          <Link href="/reservations" className="btn btn-lima mt-9">Reservar mesa</Link>
+        </AnimateIn>
+      </section>
+
+      {/* Alérgenos */}
+      <section className="margen bg-crema py-16 sm:py-20">
+        <AnimateIn className="sala flex flex-col justify-between gap-8 md:flex-row md:items-center">
           <div>
-            <h2 className="cartel cartel-md">¿Alguna alergia?</h2>
-            <p className="mt-6 max-w-[30em]">
-              Tenemos información detallada sobre los <strong>14 alérgenos de declaración obligatoria</strong>.
-              Si tienes alguna alergia o intolerancia, díselo a nuestro equipo antes de pedir, o apúntalo
-              en las notas de tu reserva.
+            <h2 className="titulo titulo-md text-forest">¿Alguna alergia?</h2>
+            <p className="mt-4 max-w-[40em] text-[17px] leading-[1.7] text-texto">
+              Disponemos de información detallada sobre los <strong className="text-forest">14 alérgenos de declaración obligatoria</strong>.
+              Si tienes alguna alergia o intolerancia, comunícaselo a nuestro equipo antes de pedir. Los precios están en euros, IVA incluido.
             </p>
           </div>
-          <Link href="/contacto" className="btn btn-linea self-start">Hablar con el restaurante</Link>
-        </div>
+          <Link href="/contacto" className="btn btn-bosque shrink-0">Contactar</Link>
+        </AnimateIn>
       </section>
     </>
   );

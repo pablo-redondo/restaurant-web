@@ -1,4 +1,4 @@
-import type { PlatoId } from '@/components/mesa/Vajilla';
+export type SeccionId = 'entrantes' | 'pescados' | 'carnes' | 'postres';
 
 /** La carta es dato, no maquetación: la usan la portada y /carta. */
 
@@ -10,7 +10,7 @@ export interface PlatoCarta {
 }
 
 export interface SeccionCarta {
-  id: PlatoId;
+  id: SeccionId;
   lema: string;
   titulo: string;
   platos: PlatoCarta[];
@@ -61,14 +61,3 @@ export const CARTA: SeccionCarta[] = [
   },
 ];
 
-/** Los platos que se ven ilustrados en la portada, en orden de servicio. */
-export const PLATOS_PORTADA: { id: PlatoId; nombre: string; precio: number }[] = [
-  { id: 'pescados',  nombre: 'Lubina al horno con hinojo' },
-  { id: 'carnes',    nombre: 'Chuletón madurado 45 días' },
-  { id: 'postres',   nombre: 'Tarta de queso al horno' },
-  { id: 'entrantes', nombre: 'Alcachofas a la brasa' },
-].map(({ id, nombre }) => {
-  const plato = CARTA.find(s => s.id === id)?.platos.find(p => p.nombre === nombre);
-  if (!plato) throw new Error(`«${nombre}» no está en la carta`);
-  return { id: id as PlatoId, nombre, precio: plato.precio };
-});

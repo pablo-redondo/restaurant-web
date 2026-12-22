@@ -9,22 +9,17 @@ export default function HorarioSemana() {
   useEffect(() => { setHoy(ahoraEnMadrid().dia); }, []);
 
   return (
-    <dl className="-mx-4">
+    <dl className="border-t border-[#CFCBBF]">
       {HORARIO.map(h => {
         const esHoy = hoy !== null && h.diasSemana.includes(hoy);
         return (
-          <div key={h.dias} className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-campo px-4 py-4 ${esHoy ? 'bg-tinta text-white' : ''}`}>
-            <dt className="cartel text-[30px]">
-              {h.dias}
-              {esHoy && <span className="ml-3 inline-block rounded-full bg-manzana px-2.5 py-1 align-middle font-sans text-[14px] font-bold leading-none text-tinta [font-stretch:100%] [letter-spacing:0]">Hoy</span>}
+          <div key={h.dias} className="flex items-baseline justify-between gap-4 border-b border-[#CFCBBF] py-5">
+            <dt className="titulo titulo-sm text-forest">
+              {h.dias}{' '}
+              {esHoy && <span className="mr-1 inline-block rounded-btn bg-lime px-2 py-1 align-middle font-body text-[14px] font-bold leading-none tracking-normal">Hoy</span>}
             </dt>
-            <dd className="text-[18px] font-bold tabular-nums">
-              {h.comida ? (
-                <>
-                  <span className="whitespace-nowrap">{h.comida}</span>
-                  {h.cena && <><span className="mx-2 font-normal">y</span><span className="whitespace-nowrap">{h.cena}</span></>}
-                </>
-              ) : 'Cerrado'}
+            <dd className="shrink-0 whitespace-nowrap text-right text-[17px] leading-[1.6] tabular-nums text-texto">
+              {h.comida ? <>{h.comida}{h.cena && <><br />{h.cena}</>}</> : 'Cerrado'}
             </dd>
           </div>
         );

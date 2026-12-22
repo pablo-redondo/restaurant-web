@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { reservationsApi, describeApiError } from '@/lib/api';
 import type { Reservation } from '@/types';
 import ReservationCard from '@/components/ReservationCard';
-import MesaVista from '@/components/mesa/MesaVista';
+import MesaPlano from '@/components/MesaPlano';
 import ErrorState from '@/components/ErrorState';
 
 const STATUS_OPTIONS = [
@@ -49,11 +49,11 @@ export default function MyReservationsPage() {
   if (authLoading || !user) return null;
 
   return (
-    <section className="margen min-h-[90vh] bg-white pb-24 pt-32 sm:pt-40">
-      <div className="mx-auto max-w-[1040px]">
+    <section className="margen min-h-[calc(100svh-72px)] bg-salvia pb-24 pt-14 sm:pt-20">
+      <div className="sala">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <h1 className="cartel cartel-lg">Mis reservas</h1>
-          <Link href="/reservations" className="btn btn-tomate">Nueva reserva</Link>
+          <h1 className="titulo titulo-lg text-forest">Mis reservas</h1>
+          <Link href="/reservations" className="btn btn-lima">Nueva reserva</Link>
         </div>
 
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
@@ -62,8 +62,8 @@ export default function MyReservationsPage() {
               key={value}
               onClick={() => { setStatusFilter(value); setPage(1); }}
               aria-pressed={statusFilter === value}
-              className={`min-h-[44px] rounded-full px-5 text-[16px] font-bold transition-colors ${
-                statusFilter === value ? 'bg-tinta text-white' : 'bg-[#EEF2F0] hover:bg-linea'
+              className={`pastilla border ${
+                statusFilter === value ? 'border-forest bg-forest text-white' : 'border-forest-200 bg-white text-forest hover:border-forest'
               }`}
             >
               {label}
@@ -72,14 +72,14 @@ export default function MyReservationsPage() {
         </div>
 
         {loading ? (
-          <p className="py-16 text-center font-bold" role="status">Cargando...</p>
+          <p className="py-16 text-center text-texto" role="status">Cargando...</p>
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : reservations.length === 0 ? (
-          <div className="grid place-items-center rounded-ficha bg-rosa-claro px-6 py-16 text-center">
-            <MesaVista comensales={2} mesa="#DB2A1A" className="mb-8 h-44" />
-            <p className="cartel cartel-sm mb-6">No tienes reservas{statusFilter ? ' con este estado' : ''}.</p>
-            <button onClick={() => router.push('/reservations')} className="btn btn-tinta">Hacer una reserva</button>
+          <div className="tarjeta grid place-items-center px-6 py-16 text-center">
+            <MesaPlano plazas={4} className="mb-7" />
+            <p className="titulo titulo-sm mb-6 text-forest">No tienes reservas{statusFilter ? ' con este estado' : ''}.</p>
+            <button onClick={() => router.push('/reservations')} className="btn btn-bosque">Hacer una reserva</button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -90,7 +90,7 @@ export default function MyReservationsPage() {
         {(page > 1 || hasMore) && (
           <div className="mt-10 flex items-center justify-center gap-4">
             <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="btn btn-linea btn-sm">Anterior</button>
-            <span className="cartel text-[32px]">{page}</span>
+            <span className="titulo titulo-sm text-forest">{page}</span>
             <button disabled={!hasMore} onClick={() => setPage(p => p + 1)} className="btn btn-linea btn-sm">Siguiente</button>
           </div>
         )}

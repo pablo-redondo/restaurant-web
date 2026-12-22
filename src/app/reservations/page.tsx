@@ -7,7 +7,7 @@ import { tablesApi, reservationsApi, describeApiError } from '@/lib/api';
 import { fechaLarga, isoLocal } from '@/lib/fechas';
 import { ahoraEnMadrid, cierraElDia, horasReserva } from '@/lib/horario';
 import type { Table } from '@/types';
-import MesaVista from '@/components/mesa/MesaVista';
+import MesaPlano from '@/components/MesaPlano';
 import BackButton from '@/components/BackButton';
 import ErrorState from '@/components/ErrorState';
 
@@ -49,23 +49,23 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
   };
 
   const esMesActual = viewYear === todayDate.getFullYear() && viewMonth === todayDate.getMonth();
-  const flecha = 'grid h-11 w-11 place-items-center rounded-full bg-white transition-colors hover:bg-tinta hover:text-white disabled:opacity-30 disabled:pointer-events-none';
+  const flecha = 'grid h-11 w-11 place-items-center rounded-btn border border-[#9DB5A6] text-forest transition-colors hover:bg-forest hover:text-white disabled:pointer-events-none disabled:opacity-30';
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="cartel text-[34px]" aria-live="polite">{MONTHS[viewMonth]} {viewYear}</p>
+        <p className="titulo titulo-sm text-forest" aria-live="polite">{MONTHS[viewMonth]} {viewYear}</p>
         <div className="flex gap-2">
           <button type="button" onClick={prevMonth} disabled={esMesActual} aria-label="Mes anterior" className={flecha}>
-            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2 2 9l7 7" /></svg>
+            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2 2 9l7 7" /></svg>
           </button>
           <button type="button" onClick={nextMonth} aria-label="Mes siguiente" className={flecha}>
-            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m2 2 7 7-7 7" /></svg>
+            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m2 2 7 7-7 7" /></svg>
           </button>
         </div>
       </div>
       <div className="mb-1 grid grid-cols-7">
-        {WEEKDAYS.map(d => <div key={d} className="py-1 text-center text-[15px]">{d}</div>)}
+        {WEEKDAYS.map(d => <div key={d} className="py-1 text-center text-[15px] text-tenue">{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
@@ -86,18 +86,18 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
               aria-label={cierra ? `${fechaLarga(iso)}, cerrado` : fechaLarga(iso)}
               aria-pressed={isSelected}
               aria-current={isToday ? 'date' : undefined}
-              className={`flex aspect-square w-full items-center justify-center rounded-full text-[17px] font-bold tabular-nums transition-colors
-                ${isSelected ? 'bg-tomate text-white'
-                : isPast || completo ? 'cursor-not-allowed font-normal text-tinta/35'
-                : isToday   ? 'border-[3px] border-tinta hover:bg-white'
-                :             'hover:bg-white'}`}
+              className={`flex aspect-square w-full items-center justify-center rounded-btn text-[16px] font-semibold tabular-nums text-forest transition-colors
+                ${isSelected ? '!text-lime bg-forest'
+                : isPast || completo ? 'cursor-not-allowed !font-normal !text-forest/35'
+                : isToday   ? 'border-2 border-forest hover:bg-forest-100'
+                :             'hover:bg-forest-100'}`}
             >
               {day.getDate()}
             </button>
           );
         })}
       </div>
-      <p className="mt-4">Los lunes cerramos.</p>
+      <p className="mt-4 text-[15px] text-tenue">Los lunes cerramos.</p>
     </div>
   );
 }
@@ -107,13 +107,16 @@ const MAX_GUESTS = 20;
 
 function Stepper({ current }: { current: number }) {
   return (
-    <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+    <ol className="tarjeta grid grid-cols-3 overflow-hidden">
       {STEPS.map((label, i) => {
         const n = i + 1;
+        const hecho = current > n;
+        const activo = current === n;
         return (
-          <li key={label} aria-current={current === n ? 'step' : undefined} className={current >= n ? '' : 'text-tinta/55'}>
-            <span className={`block h-2.5 rounded-full transition-colors duration-500 ${current >= n ? 'bg-tomate' : 'bg-white'}`} />
-            <span className="mt-2.5 block text-[15px] font-bold sm:text-[17px]">{label}</span>
+          <li key={label} aria-current={activo ? 'step' : undefined}
+            className={`flex min-h-[64px] items-center gap-3 border-b-[3px] px-3 text-[15px] font-semibold transition-colors sm:px-6 sm:text-[16px] ${activo ? 'border-lime text-forest' : hecho ? 'border-forest text-forest' : 'border-transparent text-tenue'}`}>
+            <span aria-hidden="true" className={`hidden h-7 w-7 shrink-0 place-items-center rounded-full text-[14px] sm:grid ${activo || hecho ? 'bg-forest text-lime' : 'bg-forest-100'}`}>{hecho ? '✓' : n}</span>
+            {label}
           </li>
         );
       })}
@@ -121,21 +124,16 @@ function Stepper({ current }: { current: number }) {
   );
 }
 
-/** Comanda que se va rellenando con lo elegido. Es también el ticket final. */
-function Comanda({ filas, pie, className = '' }: { filas: { label: string; value: string }[]; pie?: React.ReactNode; className?: string }) {
+function Resumen({ filas }: { filas: { label: string; value: string }[] }) {
   return (
-    <div className={`comanda px-7 pb-10 pt-10 ${className}`}>
-      <p className="cartel border-b-2 border-dashed border-linea pb-4 text-center text-[42px] uppercase">Marqués</p>
-      <dl className="divide-y-2 divide-dashed divide-linea">
-        {filas.map(({ label, value }) => (
-          <div key={label} className="flex min-h-[54px] items-center justify-between gap-6 py-3">
-            <dt>{label}</dt>
-            <dd key={value} className="anim-aparecer text-right font-bold">{value || <span className="font-normal text-tinta/50">Por elegir</span>}</dd>
-          </div>
-        ))}
-      </dl>
-      {pie}
-    </div>
+    <dl className="divide-y divide-forest-100">
+      {filas.map(({ label, value }) => (
+        <div key={label} className="flex min-h-[54px] items-center justify-between gap-6 py-3 text-[16px]">
+          <dt className="text-tenue">{label}</dt>
+          <dd className="text-right font-semibold text-forest">{value || <span className="font-normal text-tenue">Por elegir</span>}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -279,107 +277,109 @@ export default function ReservationsPage() {
 
   if (success) {
     return (
-      <section className="margen flex min-h-[100svh] items-center overflow-hidden bg-manzana pb-20 pt-32">
-        <div className="mx-auto grid w-full max-w-[1040px] items-center gap-12 lg:grid-cols-[1fr_400px] lg:gap-16">
-          <div>
-            <h1 className="cartel cartel-lg">Solicitud enviada</h1>
-            <p className="mt-5 max-w-[28em] text-[19px]">
-              Te confirmaremos la reserva lo antes posible. Puedes ver su estado en «Mis reservas».
+      <section className="margen flex min-h-[calc(100svh-72px)] items-center bg-forest py-16 text-white sm:py-24">
+        <div className="sala grid items-center gap-x-20 gap-y-12 lg:grid-cols-[1fr_420px]">
+          <div className="anim-fade-up">
+            <h1 className="titulo titulo-xl !text-[clamp(38px,6vw,88px)] text-lime">Solicitud enviada</h1>
+            <p className="mt-7 max-w-[30em] text-[18px] leading-[1.7] text-forest-100">
+              Confirmaremos tu reserva lo antes posible. Puedes ver su estado en «Mis reservas».
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => router.push('/reservations/me')} className="btn btn-tinta">Mis reservas</button>
-              <button onClick={() => router.push('/')} className="btn btn-linea">Volver al inicio</button>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <button onClick={() => router.push('/reservations/me')} className="btn btn-lima">Mis reservas</button>
+              <button onClick={() => router.push('/')} className="btn btn-linea-clara">Volver al inicio</button>
             </div>
-            <MesaVista comensales={guests} mesa="#DB2A1A" animada className="mt-12 hidden max-h-[230px] max-w-full lg:block" />
           </div>
-          <div className="[animation:imprimir_1.1s_steps(14)_both]">
-            <Comanda
-              filas={filas}
-              pie={reservationId && (
-                <p className="cartel mt-4 border-t-2 border-dashed border-linea pt-5 text-center text-[30px]">Ref: MRQ-{String(reservationId).padStart(5, '0')}</p>
-              )}
-            />
+          <div className="anim-scale-in rounded-card-lg bg-white p-7 sm:p-9">
+            {reservationId && <p className="titulo titulo-sm mb-4 text-forest">Ref: MRQ-{String(reservationId).padStart(5, '0')}</p>}
+            <Resumen filas={filas} />
           </div>
         </div>
       </section>
     );
   }
 
-  const redondo = 'grid h-14 w-14 place-items-center rounded-full bg-tinta text-[30px] font-bold leading-none text-white transition-transform hover:scale-105 active:scale-95 disabled:opacity-30';
+  const cantidad = 'grid h-[52px] w-[52px] place-items-center rounded-btn border border-[#9DB5A6] text-[26px] leading-none text-forest transition-colors hover:bg-forest hover:text-white disabled:pointer-events-none disabled:opacity-30';
 
   return (
-    <section className="margen min-h-[100svh] bg-rosa pb-20 pt-28 sm:pt-32">
-      <div className="mx-auto max-w-[1180px]">
-        <BackButton onClick={() => step > 1 ? setStep(s => s - 1) : router.push('/')} className="mb-3" />
-        <h1 ref={cabeceraRef} className="cartel cartel-lg mb-8 scroll-mt-36">Reservar mesa</h1>
-        <Stepper current={step} />
+    <div className="min-h-[calc(100svh-72px)] bg-salvia">
+      <header className="margen bg-forest pb-24 pt-8 text-white sm:pt-12">
+        <div className="sala">
+          <BackButton onClick={() => step > 1 ? setStep(s => s - 1) : router.push('/')} className="mb-5 text-forest-200" />
+          <h1 ref={cabeceraRef} className="titulo titulo-lg scroll-mt-[110px]">Reservar mesa</h1>
+          <p className="mt-4 text-[17px] text-forest-100">Elige día, hora y número de comensales para ver las mesas disponibles.</p>
+        </div>
+      </header>
 
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-14">
-          <div>
-            {step === 1 && (
-              <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-                {montado ? <Calendar selected={date} onSelect={elegirDia} /> : <div className="min-h-[440px]" />}
-                <div className="space-y-9">
-                  <div>
-                    <h2 className="cartel mb-4 text-[34px]">Hora</h2>
-                    {horasReserva(date || undefined, montado ? ahoraEnMadrid() : undefined).map(({ nombre, servicio, horas }) => (
-                      <div key={nombre} role="group" aria-label={nombre} className="mb-4">
-                        <p className="mb-2">{nombre}</p>
-                        <div className="flex min-h-[46px] flex-wrap items-center gap-2">
-                          {horas.length === 0 && <p className="font-bold">{servicio ? 'Ya no quedan horas hoy' : 'Sin servicio este día'}</p>}
-                          {horas.map(t => (
-                            <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={time === t}
-                              className={`min-h-[46px] rounded-full px-[18px] font-bold tabular-nums transition-colors ${time === t ? 'bg-tomate text-white' : 'bg-white hover:bg-tinta hover:text-white'}`}>
-                              {t}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+      <div className="margen -mt-12 pb-20">
+        <div className="sala">
+          <Stepper current={step} />
+
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div>
+              {step === 1 && (
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="tarjeta p-5 sm:p-7">
+                    {montado ? <Calendar selected={date} onSelect={elegirDia} /> : <div className="min-h-[440px]" />}
                   </div>
-                  <div>
-                    <h2 className="cartel mb-4 text-[34px]">Comensales</h2>
-                    <div className="flex items-center gap-5">
-                      <button type="button" aria-label="Quitar un comensal" disabled={guests === 1} onClick={() => setGuests(g => Math.max(1, g - 1))} className={redondo}>−</button>
-                      <output aria-live="polite" className="cartel min-w-[1.1em] text-center text-[64px] tabular-nums">{guests}</output>
-                      <button type="button" aria-label="Añadir un comensal" disabled={guests === MAX_GUESTS} onClick={() => setGuests(g => Math.min(MAX_GUESTS, g + 1))} className={redondo}>+</button>
+                  <div className="space-y-6">
+                    <div className="tarjeta p-5 sm:p-7">
+                      <h2 className="titulo titulo-sm mb-5 text-forest">Hora</h2>
+                      {horasReserva(date || undefined, montado ? ahoraEnMadrid() : undefined).map(({ nombre, servicio, horas }) => (
+                        <div key={nombre} role="group" aria-label={nombre} className="mb-5 last:mb-0">
+                          <p className="mb-2 text-[15px] text-tenue">{nombre}</p>
+                          {horas.length === 0 ? (
+                            <p className="flex min-h-[48px] items-center font-semibold text-forest">{servicio ? 'Ya no quedan horas hoy' : 'Sin servicio este día'}</p>
+                          ) : (
+                            <div className="grid grid-cols-4 gap-2">
+                              {horas.map(t => (
+                                <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={time === t}
+                                  className={`min-h-[48px] rounded-btn border text-[16px] font-semibold tabular-nums transition-colors ${time === t ? 'border-forest bg-forest text-lime' : 'border-[#9DB5A6] text-forest hover:border-forest hover:bg-forest-100'}`}>
+                                  {t}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="tarjeta p-5 sm:p-7">
+                      <h2 className="titulo titulo-sm mb-5 text-forest">Comensales</h2>
+                      <div className="flex items-center gap-5">
+                        <button type="button" aria-label="Quitar un comensal" disabled={guests === 1} onClick={() => setGuests(g => Math.max(1, g - 1))} className={cantidad}>−</button>
+                        <output aria-live="polite" className="titulo min-w-[1.6em] text-center text-[42px] tabular-nums text-forest">{guests}</output>
+                        <button type="button" aria-label="Añadir un comensal" disabled={guests === MAX_GUESTS} onClick={() => setGuests(g => Math.min(MAX_GUESTS, g + 1))} className={cantidad}>+</button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {step === 2 && (
-              <div>
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-                  <h2 className="cartel cartel-sm">Elige sitio</h2>
-                  <div className="flex rounded-full bg-white p-1.5" role="group" aria-label="Zona">
-                    {(['interior', 'terraza'] as const).map(loc => (
-                      <button key={loc} type="button" onClick={() => setLocationTab(loc)} aria-pressed={locationTab === loc}
-                        className={`min-h-[44px] rounded-full px-6 font-bold transition-colors ${locationTab === loc ? 'bg-tinta text-white' : 'hover:bg-rosa'}`}>
-                        {loc.charAt(0).toUpperCase() + loc.slice(1)}
-                      </button>
-                    ))}
+              {step === 2 && (
+                <div className="tarjeta p-5 sm:p-7">
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="titulo titulo-md text-forest">Elige tu mesa</h2>
+                    <div className="flex rounded-card bg-forest-100 p-1" role="group" aria-label="Zona">
+                      {(['interior', 'terraza'] as const).map(loc => (
+                        <button key={loc} type="button" onClick={() => setLocationTab(loc)} aria-pressed={locationTab === loc}
+                          className={`pastilla ${locationTab === loc ? 'bg-forest text-white' : 'text-forest hover:bg-white'}`}>
+                          {loc.charAt(0).toUpperCase() + loc.slice(1)}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* El suelo de la sala, visto desde arriba */}
-                <div
-                  className={`min-h-[380px] rounded-ficha p-4 text-white transition-colors duration-500 sm:p-7 ${locationTab === 'interior' ? 'bg-botella' : 'bg-[#2F6FA3]'}`}
-                  style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.07) 2px, transparent 2px)', backgroundSize: '56px 56px' }}
-                >
                   {loadingTables ? (
-                    <div className="grid min-h-[320px] place-content-center justify-items-center text-center" role="status">
-                      <MesaVista comensales={guests} animada className="mb-7 h-36 max-w-full animate-pulse" />
-                      <p className="cartel text-[30px]">Buscando mesas disponibles...</p>
-                      {isFirstRequestRef.current && <p className="mt-3 max-w-[30em]">{COLD_START_HINT}</p>}
+                    <div className="grid min-h-[280px] place-content-center justify-items-center text-center" role="status">
+                      <MesaPlano plazas={4} className="mb-6 animate-pulse" />
+                      <p className="titulo titulo-sm text-forest">Buscando mesas disponibles...</p>
+                      {isFirstRequestRef.current && <p className="mt-3 max-w-[30em] text-[15px] text-tenue">{COLD_START_HINT}</p>}
                     </div>
                   ) : tablesError ? (
                     <ErrorState message={tablesError} onRetry={loadTables} />
                   ) : filteredTables.length === 0 ? (
-                    <div className="grid min-h-[320px] place-content-center text-center">
-                      <p className="cartel text-[30px]">No hay mesas disponibles en {locationTab}.</p>
-                      <p className="mt-3">Prueba en la otra zona o cambia la hora.</p>
+                    <div className="grid min-h-[280px] place-content-center text-center">
+                      <p className="titulo titulo-sm text-forest">No hay mesas disponibles en {locationTab}.</p>
+                      <p className="mt-3 text-texto">Prueba en la otra zona o cambia la hora.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
@@ -387,56 +387,46 @@ export default function ReservationsPage() {
                         const isSelected = selectedTable?.id === table.id;
                         return (
                           <button key={table.id} type="button" onClick={() => setSelectedTable(table)} aria-pressed={isSelected}
-                            className={`group flex flex-col items-center justify-between gap-4 rounded-campo px-3 pb-4 pt-5 text-center transition-colors ${table.capacity > 4 ? 'col-span-2' : ''} ${isSelected ? 'bg-manzana text-tinta' : 'hover:bg-white/15'}`}>
-                            <span className="flex h-[118px] w-full items-center justify-center sm:h-[132px]">
-                              <MesaVista comensales={table.capacity} mesa={isSelected ? '#DB2A1A' : '#fff'} silla={isSelected ? '#0B2219' : '#FFC4CF'}
-                                className="max-h-full max-w-full transition-transform duration-500 ease-[cubic-bezier(.2,1.4,.4,1)] group-hover:scale-[1.06]" />
-                            </span>
-                            <span>
-                              <span className="cartel block text-[28px]">Mesa {table.number}</span>
-                              <span className="block text-[16px]">{isSelected ? 'La tuya' : `Hasta ${table.capacity} personas`}</span>
-                            </span>
+                            className={`flex flex-col items-center rounded-card-lg border px-4 pb-5 pt-7 text-center transition-all duration-200 ${isSelected ? 'border-forest bg-forest text-white' : 'border-forest-200 text-forest hover:-translate-y-0.5 hover:border-forest'}`}>
+                            <MesaPlano plazas={table.capacity} mesa={isSelected ? '#C8DC2E' : '#172E22'} silla={isSelected ? '#7AAD94' : '#A8CCBA'} className="h-[84px] max-w-full" />
+                            <span className="titulo titulo-sm mt-6 block">Mesa {table.number}</span>
+                            <span className={`mt-1 block text-[15px] ${isSelected ? 'font-semibold text-lime' : 'text-tenue'}`}>{isSelected ? 'Seleccionada' : `Hasta ${table.capacity} personas`}</span>
                           </button>
                         );
                       })}
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-
-            {step === 3 && selectedTable && (
-              <div className="rounded-ficha bg-white p-6 sm:p-9">
-                <h2 className="cartel cartel-sm mb-6">¿Algo que debamos saber?</h2>
-                <label htmlFor="reservation-notes" className="campo-label">Notas (opcional)</label>
-                <textarea id="reservation-notes" rows={4} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)}
-                  className="campo resize-none" placeholder="Alergias, silla para bebé, una celebración..." />
-                {bookingError && <p role="alert" className="aviso-error mt-5">{bookingError}</p>}
-                <button onClick={handleBook} disabled={booking || authLoading} className="btn btn-tomate mt-6 w-full !min-h-[60px] !text-[18px] sm:w-auto sm:!px-10">
-                  {booking ? 'Enviando...' : !user ? 'Inicia sesión para reservar' : 'Solicitar reserva'}
-                </button>
-                {booking && isFirstRequestRef.current && <p className="mt-3 text-[15px] text-tinta-suave">{COLD_START_HINT}</p>}
-              </div>
-            )}
-
-            <div className="mt-8 flex justify-between">
-              {step > 1 ? (
-                <button onClick={() => setStep(s => s - 1)} className="btn btn-linea">Atrás</button>
-              ) : <div />}
-              {step === 1 && (
-                <button onClick={goToStep2} disabled={!date || !time} className="btn btn-tinta !px-10">Continuar</button>
               )}
-              {step === 2 && (
-                <button onClick={() => setStep(3)} disabled={!selectedTable} className="btn btn-tinta !px-10">Continuar</button>
+
+              {step === 3 && selectedTable && (
+                <div className="tarjeta p-5 sm:p-8">
+                  <h2 className="titulo titulo-md mb-6 text-forest">Confirmar reserva</h2>
+                  <label htmlFor="reservation-notes" className="campo-label">Notas (opcional)</label>
+                  <textarea id="reservation-notes" rows={4} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)}
+                    className="campo resize-none" placeholder="Alergias, silla para bebé, una celebración..." />
+                  {bookingError && <p role="alert" className="aviso-error mt-5">{bookingError}</p>}
+                  <button onClick={handleBook} disabled={booking || authLoading} className="btn btn-bosque mt-6 w-full sm:w-auto">
+                    {booking ? 'Enviando...' : !user ? 'Inicia sesión para reservar' : 'Solicitar reserva'}
+                  </button>
+                  {booking && isFirstRequestRef.current && <p className="mt-3 text-[15px] text-tenue">{COLD_START_HINT}</p>}
+                </div>
               )}
+
+              <div className="mt-6 flex justify-between">
+                {step > 1 ? <button onClick={() => setStep(s => s - 1)} className="btn btn-linea">Atrás</button> : <div />}
+                {step === 1 && <button onClick={goToStep2} disabled={!date || !time} className="btn btn-bosque">Continuar</button>}
+                {step === 2 && <button onClick={() => setStep(3)} disabled={!selectedTable} className="btn btn-bosque">Continuar</button>}
+              </div>
             </div>
-          </div>
 
-          <div className="lg:sticky lg:top-28">
-            <Comanda filas={filas} />
+            <aside className="tarjeta p-6 sm:p-7 lg:sticky lg:top-[96px]">
+              <h2 className="titulo titulo-sm mb-3 text-forest">Tu reserva</h2>
+              <Resumen filas={filas} />
+            </aside>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

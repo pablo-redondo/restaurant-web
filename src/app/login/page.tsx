@@ -36,7 +36,7 @@ function LoginForm() {
   };
 
   return (
-    <AuthShell titulo="Pasa, pasa" intro="Entra en tu cuenta para gestionar tus reservas." plato="pescados" color="bg-tomate">
+    <AuthShell titulo="Iniciar sesión" intro="Entra en tu cuenta para gestionar tus reservas.">
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && <p role="alert" className="aviso-error">{error}</p>}
 
@@ -58,7 +58,7 @@ function LoginForm() {
           />
         </div>
 
-        <button type="submit" disabled={loading} className="btn btn-tinta w-full">
+        <button type="submit" disabled={loading} className="btn btn-bosque w-full">
           {loading ? 'Entrando...' : 'Iniciar sesión'}
         </button>
 

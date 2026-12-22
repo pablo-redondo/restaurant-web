@@ -74,12 +74,12 @@ export default function AdminReservationsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex max-w-full overflow-x-auto rounded-full bg-white p-1.5" role="group" aria-label="Filtrar por estado">
+        <div className="flex max-w-full overflow-x-auto rounded-card border border-forest-200 bg-white p-1" role="group" aria-label="Filtrar por estado">
           {TABS.map(({ value, label }) => (
             <button
               key={value} aria-pressed={statusFilter === value}
               onClick={() => { setStatusFilter(value); setPage(1); }}
-              className={`min-h-[42px] shrink-0 rounded-full px-4 text-[16px] font-bold transition-colors ${statusFilter === value ? 'bg-tinta text-white' : 'hover:bg-[#EEF2F0]'}`}
+              className={`pastilla ${statusFilter === value ? 'bg-forest text-white' : 'text-forest hover:bg-forest-100'}`}
             >
               {label}
             </button>
@@ -87,12 +87,12 @@ export default function AdminReservationsPage() {
         </div>
         <input
           aria-label="Buscar en esta página por nombre o email" type="search" value={search} onChange={e => setSearch(e.target.value)}
-          placeholder="Nombre o email" className="campo min-w-[180px] flex-1 !rounded-full !px-5"
+          placeholder="Nombre o email" className="campo min-w-[180px] flex-1 !min-h-[54px]"
         />
         <div className="flex items-center gap-2">
           <input
             aria-label="Filtrar por fecha" type="date" value={dateFilter}
-            onChange={e => { setDateFilter(e.target.value); setPage(1); }} className="campo !w-auto !rounded-full !px-5"
+            onChange={e => { setDateFilter(e.target.value); setPage(1); }} className="campo !w-auto !min-h-[54px]"
           />
           <button onClick={() => { setDateFilter(dateFilter ? '' : isoLocal(new Date())); setPage(1); }} className="btn btn-linea btn-sm !min-h-[54px]">
             {dateFilter ? 'Todas las fechas' : 'Hoy'}
@@ -102,7 +102,7 @@ export default function AdminReservationsPage() {
 
       {aviso && <p role="alert" className="aviso-error mb-4">{aviso}</p>}
 
-      <div className="overflow-hidden rounded-ficha bg-white">
+      <div className="overflow-hidden tarjeta">
         {loading ? (
           <p role="status" className="p-14 text-center font-bold">Cargando...</p>
         ) : error ? (
@@ -112,23 +112,23 @@ export default function AdminReservationsPage() {
         ) : (
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[860px] text-left">
-              <thead className="border-b-2 border-linea text-[15px]">
+              <thead className="border-b border-forest-200 text-[15px]">
                 <tr>
                   {['Fecha', 'Cliente', 'Mesa', 'Pers.', 'Estado', ''].map((h, i) => (
                     <th key={i} scope="col" className="px-5 py-4 font-bold">{h || <span className="sr-only">Acciones</span>}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-[#EEF2F0]">
+              <tbody className="divide-y divide-forest-100">
                 {filtered.map(r => (
-                  <tr key={r.id} className="hover:bg-[#F8FAF9]">
+                  <tr key={r.id} className="hover:bg-forest-50">
                     <td className="whitespace-nowrap px-5 py-3.5">
-                      <span className="cartel block text-[28px] tabular-nums">{horaCorta(r.time)}</span>
+                      <span className="titulo block titulo-sm text-forest tabular-nums">{horaCorta(r.time)}</span>
                       <span className="text-[15px]">{formatDate(r.date)}</span>
                     </td>
                     <td className="max-w-[320px] px-5 py-3.5">
-                      <span className="block font-bold">{r.user_name ?? '—'} <span className="font-normal text-tinta-suave">#{r.id}</span></span>
-                      <span className="block text-[15px] text-tinta-suave">{r.user_email ?? ''}</span>
+                      <span className="block font-bold">{r.user_name ?? '—'} <span className="font-normal text-tenue">#{r.id}</span></span>
+                      <span className="block text-[15px] text-tenue">{r.user_email ?? ''}</span>
                       {r.notes && <span className="mt-1 block text-[15px]">{r.notes}</span>}
                     </td>
                     <td className="px-5 py-3.5 font-bold tabular-nums">{r.table_number ?? r.table_id}</td>
@@ -137,10 +137,10 @@ export default function AdminReservationsPage() {
                     <td className="px-5 py-3.5">
                       <div className="flex justify-end gap-2">
                         {r.status === 'pending' && (
-                          <button onClick={() => updateStatus(r.id, 'confirmed')} className="btn btn-tinta btn-sm">Confirmar</button>
+                          <button onClick={() => updateStatus(r.id, 'confirmed')} className="btn btn-bosque btn-sm">Confirmar</button>
                         )}
                         {r.status !== 'cancelled' && (
-                          <button onClick={() => updateStatus(r.id, 'cancelled')} className="btn btn-linea btn-sm text-tomate-hondo">Cancelar</button>
+                          <button onClick={() => updateStatus(r.id, 'cancelled')} className="btn btn-linea btn-sm !text-err">Cancelar</button>
                         )}
                       </div>
                     </td>
@@ -151,7 +151,7 @@ export default function AdminReservationsPage() {
           </div>
         )}
         {!loading && !error && (page > 1 || hayMas) && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-linea px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-forest-200 px-5 py-4">
             <p>{total !== null && `Del ${(page - 1) * LIMIT + 1} al ${Math.min(page * LIMIT, total)} de ${total}`}</p>
             <div className="flex items-center gap-3">
               <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="btn btn-linea btn-sm">Anterior</button>

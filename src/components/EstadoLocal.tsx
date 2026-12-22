@@ -22,7 +22,7 @@ export default function EstadoLocal({ className = '' }: { className?: string }) 
     <p className={`inline-flex items-center gap-2.5 font-bold min-h-[1.5em] ${className}`}>
       {estado && (
         <>
-          <span aria-hidden="true" className={`h-3 w-3 rounded-full ${estado.abierto ? 'bg-manzana' : 'border-[3px] border-current'}`} />
+          <span aria-hidden="true" className={`h-3 w-3 rounded-full ${estado.abierto ? 'bg-lime' : 'border-[3px] border-current'}`} />
           {estado.texto}
         </>
       )}

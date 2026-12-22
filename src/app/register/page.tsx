@@ -32,7 +32,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthShell titulo="Coge silla" intro="Crea tu cuenta y haz tu primera reserva en un minuto." plato="postres" color="bg-botella">
+    <AuthShell titulo="Crear cuenta" intro="Crea tu cuenta y haz tu primera reserva en un minuto.">
       <form onSubmit={handleSubmit} className="space-y-5">
         {errors.length > 0 && (
           <div role="alert" className="aviso-error space-y-1">
@@ -53,11 +53,11 @@ export default function RegisterPage() {
               onChange={(e) => set(e.target.value)}
               className="campo" placeholder={placeholder}
             />
-            {ayuda && <p id={`${id}-ayuda`} className="mt-1.5 text-[15px] text-tinta-suave">{ayuda}</p>}
+            {ayuda && <p id={`${id}-ayuda`} className="mt-1.5 text-[15px] text-tenue">{ayuda}</p>}
           </div>
         ))}
 
-        <button type="submit" disabled={loading} className="btn btn-tinta w-full">
+        <button type="submit" disabled={loading} className="btn btn-bosque w-full">
           {loading ? 'Creando cuenta...' : 'Registrarse'}
         </button>
 

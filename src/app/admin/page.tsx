@@ -69,39 +69,39 @@ export default function AdminDashboard() {
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {/* Cifras del día */}
       {[
-        { label: 'Reservas hoy', valor: panel.hoy.length, nota: `${comensales(panel.hoy)} comensales`, clase: 'bg-tomate text-white', href: undefined },
-        { label: 'Pendientes', valor: panel.pendientes, nota: 'por confirmar', clase: panel.pendientes ? 'bg-[#FFE08A]' : 'bg-white', href: '/admin/reservations?status=pending' },
-        { label: 'Mesas activas', valor: panel.mesas.activas, nota: `de ${panel.mesas.total}`, clase: 'bg-white', href: '/admin/tables' },
-        { label: 'Valoración media', valor: panel.nota !== null ? panel.nota.toFixed(1).replace('.', ',') : '—', nota: `en ${panel.resenas} ${panel.resenas === 1 ? 'reseña' : 'reseñas'}`, clase: 'bg-white', href: '/admin/reviews' },
+        { label: 'Reservas hoy', valor: panel.hoy.length, nota: `${comensales(panel.hoy)} comensales`, clase: 'bg-forest text-white border-forest', href: undefined },
+        { label: 'Pendientes', valor: panel.pendientes, nota: 'por confirmar', clase: panel.pendientes ? 'bg-[#FCEFCB] border-[#E6CF8E] text-forest' : 'bg-white border-forest-200 text-forest', href: '/admin/reservations?status=pending' },
+        { label: 'Mesas activas', valor: panel.mesas.activas, nota: `de ${panel.mesas.total}`, clase: 'bg-white border-forest-200 text-forest', href: '/admin/tables' },
+        { label: 'Valoración media', valor: panel.nota !== null ? panel.nota.toFixed(1).replace('.', ',') : '—', nota: `en ${panel.resenas} ${panel.resenas === 1 ? 'reseña' : 'reseñas'}`, clase: 'bg-white border-forest-200 text-forest', href: '/admin/reviews' },
       ].map(({ label, valor, nota, clase, href }) => {
         const contenido = (
           <>
-            <span className="block font-bold">{label}</span>
+            <span className="block text-[15px] font-semibold">{label}</span>
             <span className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="cartel text-[60px] sm:text-[72px] tabular-nums">{valor}</span>
+              <span className="titulo text-[44px] sm:text-[52px] !leading-none tabular-nums">{valor}</span>
               <span>{nota}</span>
             </span>
           </>
         );
-        const c = `block min-w-0 rounded-ficha p-5 sm:p-6 ${clase}`;
+        const c = `block min-w-0 rounded-card-lg border p-5 sm:p-6 ${clase}`;
         return href
-          ? <Link key={label} href={href} className={`${c} transition-shadow hover:shadow-[inset_0_0_0_3px_#0B2219]`}>{contenido}</Link>
+          ? <Link key={label} href={href} className={`${c} transition-colors hover:!border-forest`}>{contenido}</Link>
           : <div key={label} className={c}>{contenido}</div>;
       })}
 
       {/* Próximos siete días */}
-      <section className="col-span-2 min-w-0 rounded-ficha bg-white p-5 sm:p-6">
-        <h2 className="cartel text-[34px]">Comensales, próximos 7 días</h2>
+      <section className="col-span-2 min-w-0 tarjeta p-5 sm:p-6">
+        <h2 className="titulo titulo-sm text-forest">Comensales, próximos 7 días</h2>
         <ol className="mt-8 grid h-[240px] grid-cols-7 gap-2 sm:gap-4">
           {panel.semana.map((d, i) => (
             <li key={d.iso} className="group relative flex h-full flex-col justify-end text-center">
               <span className="mb-1.5 font-bold tabular-nums">{d.comensales}</span>
               <span
-                className={`mx-auto block w-full max-w-[44px] rounded-t-[4px] ${i === 0 ? 'bg-tomate' : 'bg-botella'}`}
+                className={`mx-auto block w-full max-w-[44px] rounded-t-[4px] ${i === 0 ? 'bg-lime' : 'bg-forest'}`}
                 style={{ height: `${(d.comensales / max) * 66}%`, minHeight: 3 }}
               />
-              <span className={`border-t-2 border-linea pt-2 text-[15px] ${i === 0 ? 'font-bold' : ''}`}><span className="block leading-tight">{d.etiqueta}</span><span className="block leading-tight">{d.numero}</span></span>
-              <span role="tooltip" className="pointer-events-none absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-tinta px-3 py-1 text-[14px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+              <span className={`border-t border-forest-200 pt-2 text-[15px] ${i === 0 ? 'font-bold' : ''}`}><span className="block leading-tight">{d.etiqueta}</span><span className="block leading-tight">{d.numero}</span></span>
+              <span role="tooltip" className="pointer-events-none absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-btn bg-forest px-3 py-1 text-[14px] text-white opacity-0 transition-opacity group-hover:opacity-100">
                 {d.reservas} {d.reservas === 1 ? 'reserva' : 'reservas'}
               </span>
               <span className="sr-only">, {d.reservas} reservas</span>
@@ -111,21 +111,21 @@ export default function AdminDashboard() {
       </section>
 
       {/* El servicio de hoy */}
-      <section className="col-span-2 min-w-0 rounded-ficha bg-white p-5 sm:p-6">
+      <section className="col-span-2 min-w-0 tarjeta p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="cartel text-[34px]">El servicio de hoy</h2>
+          <h2 className="titulo titulo-sm text-forest">El servicio de hoy</h2>
           <Link href="/admin/reservations" className="enlace">Ver todas</Link>
         </div>
         {panel.hoy.length === 0 ? (
           <p className="py-12 text-center">Sin reservas para hoy.</p>
         ) : (
-          <ul className="max-h-[270px] divide-y-2 divide-[#EEF2F0] overflow-y-auto">
+          <ul className="max-h-[270px] divide-y divide-forest-100 overflow-y-auto">
             {panel.hoy.map(r => (
               <li key={r.id} className="flex items-center gap-4 py-3">
-                <span className="cartel w-[74px] shrink-0 text-[30px] tabular-nums">{horaCorta(r.time)}</span>
+                <span className="titulo w-[70px] shrink-0 text-[20px] text-forest tabular-nums">{horaCorta(r.time)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{r.user_name ?? `Reserva #${r.id}`}</span>
-                  <span className="block text-[15px] text-tinta-suave">Mesa {r.table_number ?? r.table_id}, {r.guests} pers.</span>
+                  <span className="block text-[15px] text-tenue">Mesa {r.table_number ?? r.table_id}, {r.guests} pers.</span>
                 </span>
                 <StatusBadge status={r.status} />
               </li>

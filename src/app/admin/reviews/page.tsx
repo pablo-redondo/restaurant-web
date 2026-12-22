@@ -51,8 +51,8 @@ export default function AdminReviewsPage() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       {/* Resumen y reparto por estrellas */}
-      <aside className="rounded-ficha bg-rosa p-6 lg:sticky lg:top-6">
-        <p className="cartel text-[110px] tabular-nums text-tomate">{avg !== null ? avg.toFixed(1).replace('.', ',') : '—'}</p>
+      <aside className="rounded-card-lg bg-forest p-6 text-white lg:sticky lg:top-6">
+        <p className="titulo text-[72px] !leading-none tabular-nums text-lime">{avg !== null ? avg.toFixed(1).replace('.', ',') : '—'}</p>
         <p className="mt-4 font-bold">de media en {total} {total === 1 ? 'reseña' : 'reseñas'}</p>
         <dl className="mt-6 space-y-2.5">
           {[5, 4, 3, 2, 1].map(n => {
@@ -61,8 +61,8 @@ export default function AdminReviewsPage() {
               <div key={n} className="grid grid-cols-[34px_1fr_24px] items-center gap-2.5">
                 <dt className="font-bold">{n} ★</dt>
                 <dd className="contents">
-                  <span className="h-3 overflow-hidden rounded-[4px] bg-white">
-                    <span className="block h-full rounded-r-[4px] bg-tomate" style={{ width: `${reviews.length ? (cuantas / reviews.length) * 100 : 0}%` }} />
+                  <span className="h-3 overflow-hidden rounded-[4px] bg-white/15">
+                    <span className="block h-full rounded-r-[4px] bg-lime" style={{ width: `${reviews.length ? (cuantas / reviews.length) * 100 : 0}%` }} />
                   </span>
                   <span className="text-right tabular-nums">{cuantas}</span>
                 </dd>
@@ -74,11 +74,11 @@ export default function AdminReviewsPage() {
 
       <div>
         <div className="mb-5 flex flex-wrap gap-3">
-          <div className="flex max-w-full overflow-x-auto rounded-full bg-white p-1.5" role="group" aria-label="Filtrar por valoración">
+          <div className="flex max-w-full overflow-x-auto rounded-card border border-forest-200 bg-white p-1" role="group" aria-label="Filtrar por valoración">
             {FILTROS.map(f => (
               <button
                 key={f.id} onClick={() => setFiltro(f.id)} aria-pressed={filtro === f.id}
-                className={`min-h-[42px] shrink-0 rounded-full px-4 text-[16px] font-bold transition-colors ${filtro === f.id ? 'bg-tinta text-white' : 'hover:bg-[#EEF2F0]'}`}
+                className={`pastilla ${filtro === f.id ? 'bg-forest text-white' : 'text-forest hover:bg-forest-100'}`}
               >
                 {f.label}
               </button>
@@ -86,26 +86,26 @@ export default function AdminReviewsPage() {
           </div>
           <input
             aria-label="Buscar reseña por texto o autor" type="search" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Texto o autor" className="campo min-w-[160px] flex-1 !rounded-full !px-5"
+            placeholder="Texto o autor" className="campo min-w-[160px] flex-1 !min-h-[54px]"
           />
-          <select aria-label="Orden" value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')} className="campo !w-auto !rounded-full !px-5">
+          <select aria-label="Orden" value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')} className="campo !w-auto !min-h-[54px]">
             <option value="newest">Más recientes</option>
             <option value="oldest">Más antiguas</option>
           </select>
         </div>
 
         {lista.length === 0 ? (
-          <p className="rounded-ficha bg-white p-14 text-center">No hay reseñas.</p>
+          <p className="tarjeta p-14 text-center">No hay reseñas.</p>
         ) : (
           <ul className="space-y-4">
             {lista.map(r => (
-              <li key={r.id} className={`rounded-ficha bg-white p-6 ${r.rating <= 2 ? 'shadow-[inset_0_0_0_3px_#DB2A1A]' : ''}`}>
+              <li key={r.id} className={`tarjeta p-6 ${r.rating <= 2 ? '!border-err/60' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="cartel text-[28px]">{r.user_name ?? 'Cliente'}</p>
+                  <p className="titulo titulo-sm text-forest">{r.user_name ?? 'Cliente'}</p>
                   <StarRating value={r.rating} />
                 </div>
-                {r.comment && <p className="mt-3 max-w-[44em]">{r.comment}</p>}
-                <p className="mt-3 text-[15px] text-tinta-suave">
+                {r.comment && <p className="mt-3 max-w-[44em] text-texto">{r.comment}</p>}
+                <p className="mt-3 text-[15px] text-tenue">
                   {new Date(r.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
               </li>

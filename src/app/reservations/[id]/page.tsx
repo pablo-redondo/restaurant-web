@@ -7,7 +7,6 @@ import { useAuth } from '@/context/AuthContext';
 import { reservationsApi, reviewsApi } from '@/lib/api';
 import { fechaLarga, horaCorta } from '@/lib/fechas';
 import type { Reservation } from '@/types';
-import MesaVista from '@/components/mesa/MesaVista';
 import StatusBadge from '@/components/StatusBadge';
 import StarRating from '@/components/StarRating';
 import BackButton from '@/components/BackButton';
@@ -62,13 +61,13 @@ export default function ReservationDetailPage() {
   };
 
   if (authLoading || loading) {
-    return <p role="status" className="grid min-h-[90vh] place-items-center font-bold">Cargando...</p>;
+    return <p role="status" className="grid min-h-[calc(100svh-72px)] place-items-center bg-salvia text-texto">Cargando...</p>;
   }
   if (error) {
     return (
-      <div className="margen grid min-h-[90vh] place-content-center justify-items-center gap-6 text-center">
-        <p role="alert" className="cartel cartel-md">{error}</p>
-        <Link href="/reservations/me" className="btn btn-tinta">Ver mis reservas</Link>
+      <div className="margen grid min-h-[calc(100svh-72px)] bg-salvia place-content-center justify-items-center gap-6 text-center">
+        <p role="alert" className="titulo titulo-md text-forest">{error}</p>
+        <Link href="/reservations/me" className="btn btn-bosque">Ver mis reservas</Link>
       </div>
     );
   }
@@ -77,28 +76,55 @@ export default function ReservationDetailPage() {
   const cancelada = reservation.status === 'cancelled';
 
   return (
-    <section className={`margen min-h-[100svh] pb-24 pt-28 sm:pt-32 ${cancelada ? 'bg-[#E6EBE8]' : 'bg-rosa'}`}>
-      <div className="mx-auto max-w-[1040px]">
-        <BackButton onClick={() => router.back()} className="mb-8" />
+    <div className="min-h-[calc(100svh-72px)] bg-salvia">
+      <header className="margen bg-forest pb-24 pt-8 text-white sm:pt-12">
+        <div className="sala">
+          <BackButton onClick={() => router.back()} className="mb-5 text-forest-200" />
+          <h1 className="titulo titulo-lg first-letter:uppercase">{fechaLarga(reservation.date)}</h1>
+          <p className="titulo titulo-md mt-3 text-lime">a las {horaCorta(reservation.time)}</p>
+        </div>
+      </header>
 
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_400px] lg:gap-16">
-          <div>
-            <h1 className="cartel cartel-lg first-letter:uppercase">{fechaLarga(reservation.date)}</h1>
-            <p className="cartel cartel-md mt-3 text-tomate">a las {horaCorta(reservation.time)}</p>
-            <MesaVista comensales={reservation.guests} mesa={cancelada ? '#C3CEC8' : '#DB2A1A'} className="mt-10 max-h-[260px] max-w-full" />
+      <div className="margen -mt-12 pb-20">
+        <div className={`sala grid items-start gap-6 ${reservation.status === 'confirmed' ? 'lg:grid-cols-2' : ''}`}>
+          <div className={`tarjeta p-6 sm:p-8 ${reservation.status === 'confirmed' ? '' : 'w-full max-w-[640px]'}`}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="titulo titulo-sm text-forest">Reserva #{reservation.id}</h2>
+              <StatusBadge status={reservation.status} />
+            </div>
+            <dl className="divide-y divide-forest-100">
+              {[
+                { label: 'Fecha', value: fechaLarga(reservation.date, true) },
+                { label: 'Hora', value: horaCorta(reservation.time) },
+                { label: 'Comensales', value: reservation.guests },
+                { label: 'Mesa', value: reservation.table_number ?? reservation.table_id },
+                ...(reservation.notes ? [{ label: 'Notas', value: reservation.notes }] : []),
+              ].map(({ label, value }) => (
+                <div key={label} className="flex min-h-[54px] items-center justify-between gap-6 py-3 text-[16px]">
+                  <dt className="text-tenue">{label}</dt>
+                  <dd className="text-right font-semibold text-forest">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {!cancelada && (
+              <button onClick={handleCancel} disabled={cancelling} className="btn btn-sm mt-5 border border-err/40 text-err hover:bg-err/5">
+                {cancelling ? 'Cancelando...' : 'Cancelar reserva'}
+              </button>
+            )}
+          </div>
 
             {reservation.status === 'confirmed' && (
-              <div className="mt-12 rounded-ficha bg-white p-6 sm:p-9">
-                <h2 className="cartel cartel-sm mb-5">
+              <div className="tarjeta p-6 sm:p-8">
+                <h2 className="titulo titulo-sm mb-5 text-forest">
                   {reservation.review_id ? 'Tu reseña' : 'Deja tu reseña'}
                 </h2>
                 {reviewDone ? (
-                  <p role="status" className="font-bold">¡Gracias por tu valoración!</p>
+                  <p role="status" className="font-semibold text-forest">¡Gracias por tu valoración!</p>
                 ) : reservation.review_id ? (
                   <div className="space-y-3">
                     <StarRating value={reservation.review_rating ?? 0} size="lg" />
-                    {reservation.review_comment && <p>{reservation.review_comment}</p>}
-                    <p className="text-[15px] text-tinta-suave">Ya has valorado esta visita. Solo se admite una reseña por reserva.</p>
+                    {reservation.review_comment && <p className="text-texto">{reservation.review_comment}</p>}
+                    <p className="text-[15px] text-tenue">Ya has valorado esta visita. Solo se admite una reseña por reserva.</p>
                   </div>
                 ) : (
                   <form onSubmit={handleReview} className="space-y-5">
@@ -115,42 +141,15 @@ export default function ReservationDetailPage() {
                       />
                     </div>
                     {reviewError && <p role="alert" className="aviso-error">{reviewError}</p>}
-                    <button type="submit" disabled={reviewLoading || rating === 0} className="btn btn-tinta">
+                    <button type="submit" disabled={reviewLoading || rating === 0} className="btn btn-bosque">
                       {reviewLoading ? 'Enviando...' : 'Enviar reseña'}
                     </button>
                   </form>
                 )}
               </div>
             )}
-          </div>
-
-          <div className="comanda px-7 pb-10 pt-10 lg:sticky lg:top-28">
-            <div className="flex items-start justify-between gap-4 border-b-2 border-dashed border-linea pb-5">
-              <p className="cartel text-[34px]">Reserva #{reservation.id}</p>
-              <StatusBadge status={reservation.status} />
-            </div>
-            <dl className="divide-y-2 divide-dashed divide-linea">
-              {[
-                { label: 'Fecha', value: fechaLarga(reservation.date, true) },
-                { label: 'Hora', value: horaCorta(reservation.time) },
-                { label: 'Comensales', value: reservation.guests },
-                { label: 'Mesa', value: reservation.table_number ?? reservation.table_id },
-                ...(reservation.notes ? [{ label: 'Notas', value: reservation.notes }] : []),
-              ].map(({ label, value }) => (
-                <div key={label} className="flex justify-between gap-6 py-3.5">
-                  <dt>{label}</dt>
-                  <dd className="text-right font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {!cancelada && (
-              <button onClick={handleCancel} disabled={cancelling} className="btn btn-linea btn-sm mt-4 w-full text-tomate-hondo">
-                {cancelling ? 'Cancelando...' : 'Cancelar reserva'}
-              </button>
-            )}
-          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

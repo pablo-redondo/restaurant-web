@@ -36,7 +36,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 ## ✨ Features
 
 **Público**
-- Home, Carta, Nosotros y Contacto con ilustraciones propias y animaciones ligadas al scroll.
+- Home, Carta, Nosotros y Contacto con fotografía de la sala a sangre y animaciones discretas al hacer scroll.
 - Flujo de reserva en 3 pasos (fecha/hora → mesa disponible → confirmación), con comprobación de disponibilidad en tiempo real contra la API.
 - Registro / inicio de sesión con JWT persistido en `localStorage`.
 - "Mis reservas": listado, filtro por estado, detalle, cancelación.
@@ -119,12 +119,13 @@ src/
 
 ## Diseño
 
-El concepto es **la mesa vista desde arriba**, con la energía de los carteles del Madrid de 1987: campos planos de color, un rótulo enorme y bodegón recortado.
+Verde bosque, lima y crema, los colores de la sala: el terciopelo de los bancos, las manzanas de cada mesa y los manteles.
 
-- **Color** (`tailwind.config.ts`): tomate, rosa, botella, manzana y tinta. El verde sale del terciopelo de la sala y de la manzana que hay en cada mesa, que es el icono de la casa.
-- **Tipografía**: solo Archivo, usando su eje de ancho (62–125 %) como jerarquía.
-- **Ilustración** (`src/components/mesa/`): platos, cubiertos y mesas son SVG propios en código. `MesaVista` dibuja una mesa con N sillas y se reutiliza en la portada, el plano de reservas, «Mis reservas» y el panel.
-- **Movimiento**: animaciones CSS ligadas al scroll como mejora progresiva; todo respeta `prefers-reduced-motion`.
+- **Color** (`tailwind.config.ts`): `forest`, `lime`, `crema`, `salvia` y `noche`. La lima se reserva para la acción principal y los acentos. En la carta cada sección tiene su tono: huerta, mar, tierra y dulce.
+- **Tipografía**: Syne en titulares, Plus Jakarta Sans en texto.
+- **Piezas comunes** (`src/app/globals.css`): titulares, botones, campos y tarjetas se definen una vez (`.titulo`, `.btn`, `.campo`, `.tarjeta`) y se usan en la web y en el panel.
+- **Mesas**: `MesaPlano` dibuja una mesa en planta con sus sillas; se usa al elegir mesa y en el panel.
+- **Movimiento**: todo respeta `prefers-reduced-motion`.
 - La carta (`src/lib/carta.ts`) y el horario (`src/lib/horario.ts`) son datos con una única fuente.
 
 ## ☁️ Despliegue

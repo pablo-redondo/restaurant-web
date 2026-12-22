@@ -14,7 +14,7 @@ export default function StarRating({ value, max = 5, onChange, size = 'md' }: Pr
   if (!onChange) {
     return (
       <span className={`inline-flex gap-0.5 leading-none ${TALLA[size]}`} role="img" aria-label={`${value} de ${max} estrellas`}>
-        {estrellas.map(n => <span key={n} aria-hidden="true" className={n <= value ? 'text-tomate' : 'text-linea'}>★</span>)}
+        {estrellas.map(n => <span key={n} aria-hidden="true" className={n <= value ? 'text-[#8A9C1E]' : 'text-forest-200'}>★</span>)}
       </span>
     );
   }
@@ -28,7 +28,7 @@ export default function StarRating({ value, max = 5, onChange, size = 'md' }: Pr
           onClick={() => onChange(n)}
           aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}
           aria-pressed={n === value}
-          className={`min-h-[48px] px-1 transition-transform hover:scale-110 ${n <= value ? 'text-tomate' : 'text-[#B7C4BD]'}`}
+          className={`min-h-[48px] px-1 transition-transform hover:scale-110 ${n <= value ? 'text-[#8A9C1E]' : 'text-[#B4C5BA]'}`}
         >
           ★
         </button>
