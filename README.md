@@ -135,7 +135,7 @@ Verde bosque, lima y crema, los colores de la sala: el terciopelo de los bancos,
 ## ☁️ Despliegue
 
 - **Frontend**: Cloudflare Workers, despliegue automático desde `main` (`npm run build` + `npx wrangler deploy`, que adapta Next con OpenNext). `NEXT_PUBLIC_API_URL` es opcional: fuera de localhost, `src/lib/apiUrl.ts` usa la API de Fly.io.
-- **Backend**: Fly.io, despliegue desde [restaurant-api](https://github.com/pablo-redondo/restaurant-api). Un workflow de GitHub Actions (`.github/workflows/keepalive.yml`) hace ping periódico a `/health` para mitigar el cold start de la máquina.
+- **Backend**: Fly.io, despliegue desde [restaurant-api](https://github.com/pablo-redondo/restaurant-api). La máquina se apaga cuando nadie la usa, así que la primera petición puede tardar unos segundos.
 
 ## 📄 Licencia
 
