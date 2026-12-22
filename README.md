@@ -1,5 +1,7 @@
 # Marqués — Restaurant Web
 
+[![CI](https://github.com/pablo-redondo/restaurant-web/actions/workflows/ci.yml/badge.svg)](https://github.com/pablo-redondo/restaurant-web/actions/workflows/ci.yml)
+
 Frontend del sistema de reservas de **Restaurante Marqués**, una web de alta cocina con reserva de mesa online, carta digital, gestión de reseñas y panel de administración.
 
 Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un sistema full-stack completo. Consume íntegramente la API REST de [**restaurant-api**](https://github.com/pablo-redondo/restaurant-api) — autenticación JWT, disponibilidad de mesas, ciclo de vida de reservas y reseñas — y no tiene lógica de negocio propia ni base de datos local. Ambos repos se despliegan de forma independiente y se comunican en producción vía HTTPS.
@@ -55,6 +57,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 - **Tailwind CSS** para estilos, con un sistema visual propio (ver [Diseño](#diseño))
 - **JWT** guardado en `localStorage`, adjuntado como `Authorization: Bearer` en cada petición a la API
 - Consumo de API vía `fetch` con un cliente propio (`src/lib/api.ts`), sin librerías de data-fetching de terceros
+- **Jest** y **Testing Library** para el inicio de sesión, el flujo de reserva, el horario y la dirección de la API
 - Desplegado en **Cloudflare Workers**; la API en **Fly.io**
 
 El backend (**[restaurant-api](https://github.com/pablo-redondo/restaurant-api)**) está construido con Node.js, Express, TypeScript, PostgreSQL, autenticación JWT, validación con `express-validator`, rate limiting y documentación Swagger — con su propia suite de tests.
@@ -63,7 +66,7 @@ El backend (**[restaurant-api](https://github.com/pablo-redondo/restaurant-api)*
 
 ### Requisitos
 
-- Node.js 18+
+- Node.js 20.9 o superior
 - La [API](https://github.com/pablo-redondo/restaurant-api) corriendo en local (o apuntar a la de producción, ver siguiente sección)
 
 ### Instalación
@@ -86,6 +89,7 @@ La web queda disponible en [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Build de producción |
 | `npm run start` | Sirve el build de producción |
 | `npm run lint` | Linter (ESLint + reglas de Next.js) |
+| `npm test` | Tests con Jest y Testing Library |
 
 ## 🔌 Cómo se conecta con la API
 
@@ -97,7 +101,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3000   # API en local
 # NEXT_PUBLIC_API_URL=https://restaurant-api-yibc4a.fly.dev   # API en producción
 ```
 
-Al ser una variable `NEXT_PUBLIC_*`, se incluye en el bundle del cliente — el navegador llama directamente a la API, no hay proxy ni API routes intermedias en este repo. Si no se define, `src/lib/api.ts` cae por defecto a `http://localhost:3000`.
+Al ser una variable `NEXT_PUBLIC_*`, se incluye en el bundle del cliente — el navegador llama directamente a la API, no hay proxy ni API routes intermedias en este repo. Si no se define, decide `src/lib/apiUrl.ts`: en local usa `http://localhost:3000` y, publicada, la API de Fly.io.
 
 Para desarrollar contra la API local:
 1. Clona y arranca [restaurant-api](https://github.com/pablo-redondo/restaurant-api) (por defecto en `http://localhost:3000`).
