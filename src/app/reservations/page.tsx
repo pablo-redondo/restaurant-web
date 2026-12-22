@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { tablesApi, reservationsApi, describeApiError } from '@/lib/api';
 import { fechaLarga, isoLocal } from '@/lib/fechas';
+import { cierraElDia, horasReserva } from '@/lib/horario';
 import type { Table } from '@/types';
 import MesaVista from '@/components/mesa/MesaVista';
 import BackButton from '@/components/BackButton';
@@ -71,20 +72,21 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
           if (!day) return <div key={`e${i}`} />;
           const iso = isoLocal(day);
           const isPast = day < todayDate;
+          const cierra = cierraElDia(day.getDay());
           const isSelected = iso === selected;
           const isToday = day.getTime() === todayDate.getTime();
           return (
             <button
               key={iso}
               type="button"
-              disabled={isPast}
+              disabled={isPast || cierra}
               onClick={() => onSelect(iso)}
-              aria-label={fechaLarga(iso)}
+              aria-label={cierra ? `${fechaLarga(iso)}, cerrado` : fechaLarga(iso)}
               aria-pressed={isSelected}
               aria-current={isToday ? 'date' : undefined}
               className={`flex aspect-square w-full items-center justify-center rounded-full text-[17px] font-bold tabular-nums transition-colors
                 ${isSelected ? 'bg-tomate text-white'
-                : isPast    ? 'cursor-not-allowed font-normal text-tinta/35'
+                : isPast || cierra ? 'cursor-not-allowed font-normal text-tinta/35'
                 : isToday   ? 'border-[3px] border-tinta hover:bg-white'
                 :             'hover:bg-white'}`}
             >
@@ -93,14 +95,11 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
           );
         })}
       </div>
+      <p className="mt-4">Los lunes cerramos.</p>
     </div>
   );
 }
 
-const TURNOS = [
-  { nombre: 'Comida', horas: ['13:00', '13:30', '14:00', '14:30', '15:00'] },
-  { nombre: 'Cena',   horas: ['20:00', '20:30', '21:00', '21:30', '22:00'] },
-];
 const STEPS = ['Día y hora', 'Mesa', 'Confirmar'];
 const MAX_GUESTS = 20;
 
@@ -220,6 +219,12 @@ export default function ReservationsPage() {
     }
   }, [date, time, guests]);
 
+  const elegirDia = (iso: string) => {
+    setDate(iso);
+    // Una hora elegida antes puede no existir ese día (cena en domingo): se suelta.
+    setTime(prev => (horasReserva(iso).some(({ horas }) => horas.includes(prev)) ? prev : ''));
+  };
+
   const goToStep2 = () => {
     // Antes, el paso avanzaba a 2 solo DESPUÉS de que la petición terminara,
     // así que el usuario se quedaba en el paso 1 sin ningún indicador visible
@@ -306,14 +311,15 @@ export default function ReservationsPage() {
           <div>
             {step === 1 && (
               <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-                <Calendar selected={date} onSelect={setDate} />
+                <Calendar selected={date} onSelect={elegirDia} />
                 <div className="space-y-9">
                   <div>
                     <h2 className="cartel mb-4 text-[34px]">Hora</h2>
-                    {TURNOS.map(({ nombre, horas }) => (
+                    {horasReserva(date || undefined).map(({ nombre, horas }) => (
                       <div key={nombre} role="group" aria-label={nombre} className="mb-4">
                         <p className="mb-2">{nombre}</p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex min-h-[46px] flex-wrap items-center gap-2">
+                          {horas.length === 0 && <p className="font-bold">Sin servicio este día</p>}
                           {horas.map(t => (
                             <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={time === t}
                               className={`min-h-[46px] rounded-full px-[18px] font-bold tabular-nums transition-colors ${time === t ? 'bg-tomate text-white' : 'bg-white hover:bg-tinta hover:text-white'}`}>

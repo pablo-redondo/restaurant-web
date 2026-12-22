@@ -1,4 +1,4 @@
-/** Horario de apertura: única fuente para el pie, contacto y el «abierto ahora». */
+/** Horario de apertura: única fuente para el pie, contacto, el «abierto ahora» y las reservas. */
 
 type Turno = [apertura: string, cierre: string];
 
@@ -21,6 +21,24 @@ export const HORARIO = [
   { dias: 'Viernes y sábado', diasSemana: [5, 6],   comida: '13:30 – 16:30', cena: '20:30 – 23:30' },
   { dias: 'Domingo',         diasSemana: [0],       comida: '13:30 – 16:30', cena: null },
 ];
+
+/** Horas a las que se puede pedir mesa, siempre que el local esté abierto ese día. */
+const HORAS_RESERVA = [
+  { nombre: 'Comida', horas: ['13:30', '14:00', '14:30', '15:00'] },
+  { nombre: 'Cena',   horas: ['20:30', '21:00', '21:30', '22:00'] },
+];
+
+/** `dia` = Date.getDay() */
+export const cierraElDia = (dia: number) => TURNOS[dia].length === 0;
+
+/** Horas reservables por servicio. Sin fecha (YYYY-MM-DD), las de cualquier día de apertura. */
+export function horasReserva(iso?: string): { nombre: string; horas: string[] }[] {
+  const turnos = iso ? TURNOS[new Date(`${iso}T12:00:00`).getDay()] : TURNOS.flat();
+  return HORAS_RESERVA.map(({ nombre, horas }) => ({
+    nombre,
+    horas: horas.filter(h => turnos.some(([a, c]) => h >= a && h < c)),
+  }));
+}
 
 /** Día de la semana y hora en Madrid, esté donde esté quien mira la web. */
 export function ahoraEnMadrid(fecha = new Date()): { dia: number; hora: string } {

@@ -33,6 +33,18 @@ const mockedUseAuth = useAuth as jest.Mock;
 const ACTIVE_INTERIOR_TABLE = { id: 1, number: 3, capacity: 4, location: 'interior', is_active: true };
 const INACTIVE_TABLE = { id: 2, number: 9, capacity: 2, location: 'interior', is_active: false };
 
+// Martes. Solo se congela la fecha (no los temporizadores): con la fecha real,
+// un lunes 31 no quedaría ningún día abierto en el mes que se muestra.
+beforeAll(() => {
+  jest.useFakeTimers({
+    now: new Date(2026, 11, 22, 10),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate',
+      'queueMicrotask', 'nextTick', 'performance', 'hrtime', 'requestAnimationFrame', 'cancelAnimationFrame',
+      'requestIdleCallback', 'cancelIdleCallback'],
+  });
+});
+afterAll(() => { jest.useRealTimers(); });
+
 function selectDateAndTime() {
   // Cualquier día habilitado del calendario (no pasado) sirve para el test;
   // se elige el primer botón de día no deshabilitado.
@@ -44,7 +56,7 @@ function selectDateAndTime() {
 
 async function goToAvailability(user: ReturnType<typeof userEvent.setup>) {
   await user.click(selectDateAndTime());
-  await user.click(screen.getByRole('button', { name: '13:00' }));
+  await user.click(screen.getByRole('button', { name: '13:30' }));
   await user.click(screen.getByRole('button', { name: 'Continuar' }));
 }
 
@@ -63,7 +75,7 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
 
     const user = userEvent.setup();
     await user.click(selectDateAndTime());
-    await user.click(screen.getByRole('button', { name: '13:00' }));
+    await user.click(screen.getByRole('button', { name: '13:30' }));
 
     expect(continuar).toBeEnabled();
   });
@@ -83,7 +95,7 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
     render(<ReservationsPage />);
 
     await user.click(selectDateAndTime());
-    await user.click(screen.getByRole('button', { name: '13:00' }));
+    await user.click(screen.getByRole('button', { name: '13:30' }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
     // El paso 1 ya no está (el título de "Fecha" desaparece) y, en su lugar,
@@ -101,7 +113,7 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
     expect(screen.queryByText('Mesa 9')).not.toBeInTheDocument();
     expect(screen.queryByText('Buscando mesas disponibles...')).not.toBeInTheDocument();
     expect(mockedTablesList).toHaveBeenCalledWith(
-      expect.objectContaining({ time: '13:00', guests: 2 })
+      expect.objectContaining({ time: '13:30', guests: 2 })
     );
   });
 
@@ -243,5 +255,32 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
       expect(screen.getByText('La mesa ya está reservada en ese horario')).toBeInTheDocument();
     });
     expect(screen.queryByText('Solicitud enviada')).not.toBeInTheDocument();
+  });
+
+  it('no deja elegir los lunes ni las horas anteriores a la apertura', async () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    render(<ReservationsPage />);
+
+    expect(screen.getByRole('button', { name: 'lunes, 28 de diciembre, cerrado' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'martes, 29 de diciembre' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: '13:00' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '20:00' })).not.toBeInTheDocument();
+  });
+
+  it('al pasar a un domingo quita las cenas y suelta la hora de cena ya elegida', async () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    const user = userEvent.setup();
+    render(<ReservationsPage />);
+
+    await user.click(screen.getByRole('button', { name: 'sábado, 26 de diciembre' }));
+    await user.click(screen.getByRole('button', { name: '21:00' }));
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'domingo, 27 de diciembre' }));
+    expect(screen.queryByRole('button', { name: '21:00' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: '14:00' }));
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
   });
 });

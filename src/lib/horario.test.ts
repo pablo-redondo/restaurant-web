@@ -1,4 +1,4 @@
-import { ahoraEnMadrid, estadoLocal } from './horario';
+import { ahoraEnMadrid, cierraElDia, estadoLocal, horasReserva } from './horario';
 import { isoLocal } from './fechas';
 
 describe('estado de apertura', () => {
@@ -21,6 +21,25 @@ describe('estado de apertura', () => {
   it('usa la hora de Madrid, no la del visitante', () => {
     // 22 dic 2026 es martes; 12:45 UTC son las 13:45 en Madrid.
     expect(ahoraEnMadrid(new Date('2026-12-22T12:45:00Z'))).toEqual({ dia: 2, hora: '13:45' });
+  });
+});
+
+describe('horas reservables', () => {
+  const de = (iso?: string) => horasReserva(iso).map(t => t.horas);
+
+  it('de martes a sábado, comida y cena desde la apertura', () => {
+    expect(de('2026-12-22')).toEqual([['13:30', '14:00', '14:30', '15:00'], ['20:30', '21:00', '21:30', '22:00']]);
+    expect(de('2026-12-26')).toEqual(de('2026-12-22'));
+  });
+
+  it('el domingo solo comida y el lunes nada', () => {
+    expect(de('2026-12-27')).toEqual([['13:30', '14:00', '14:30', '15:00'], []]);
+    expect(de('2026-12-28')).toEqual([[], []]);
+    expect([0, 1, 2, 3, 4, 5, 6].filter(cierraElDia)).toEqual([1]);
+  });
+
+  it('sin fecha elegida ofrece todas las horas de apertura', () => {
+    expect(de()).toEqual(de('2026-12-22'));
   });
 });
 
