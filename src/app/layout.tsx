@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Syne, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { SITE_URL } from '@/lib/siteUrl';
 import { AuthProvider } from '@/context/AuthContext';
 import PublicShell from './PublicShell';
 import ScrollProgress from '@/components/ScrollProgress';
@@ -23,10 +24,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Restaurante Marqués — Alta cocina en Madrid desde 1987',
     template: '%s · Restaurante Marqués',

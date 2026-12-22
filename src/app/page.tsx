@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: 'Restaurante Marqués — Alta cocina en Madrid desde 1987',
     description: 'Cocina de temporada, ingredientes de mercado y una sala única en el centro de Madrid.',
     url: '/',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Restaurante Marqués' }],
   },
 };
 

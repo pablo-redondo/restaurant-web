@@ -16,7 +16,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 
 | | |
 |---|---|
-| **Web** | [restaurant-web-lilac.vercel.app](https://restaurant-web-lilac.vercel.app) |
+| **Web** | [marques.pablo-redondo.dev](https://marques.pablo-redondo.dev) |
 | **API** | [restaurant-api-yibc4a.fly.dev](https://restaurant-api-yibc4a.fly.dev) |
 | **Docs de la API (Swagger)** | [restaurant-api-yibc4a.fly.dev/api-docs](https://restaurant-api-yibc4a.fly.dev/api-docs) |
 | **Repo del backend** | [github.com/pablo-redondo/restaurant-api](https://github.com/pablo-redondo/restaurant-api) |

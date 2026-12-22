@@ -1,9 +1,8 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/siteUrl';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://restaurantemarques.es');
+  const base = SITE_URL;
 
   return [
     { url: base,                      lastModified: new Date(), changeFrequency: 'weekly',  priority: 1.0 },
