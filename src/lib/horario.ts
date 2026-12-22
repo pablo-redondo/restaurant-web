@@ -1,4 +1,7 @@
-/** Horario de apertura: única fuente para el pie, contacto, el «abierto ahora» y las reservas. */
+/**
+ * Horario de apertura: única fuente para el pie, contacto, el «abierto ahora» y las reservas.
+ * La API lo repite en `src/utils/horario.ts` (restaurant-api) para rechazar reservas fuera de él.
+ */
 
 type Turno = [apertura: string, cierre: string];
 
@@ -31,22 +34,33 @@ const HORAS_RESERVA = [
 /** `dia` = Date.getDay() */
 export const cierraElDia = (dia: number) => TURNOS[dia].length === 0;
 
-/** Horas reservables por servicio. Sin fecha (YYYY-MM-DD), las de cualquier día de apertura. */
-export function horasReserva(iso?: string): { nombre: string; horas: string[] }[] {
+/**
+ * Horas reservables por servicio. Sin fecha (YYYY-MM-DD), las de cualquier día de apertura.
+ * Con `ahora` se quitan las que ya han pasado; `servicio` dice si ese día se abre en ese turno.
+ */
+export function horasReserva(
+  iso?: string,
+  ahora?: { iso: string; hora: string },
+): { nombre: string; servicio: boolean; horas: string[] }[] {
   const turnos = iso ? TURNOS[new Date(`${iso}T12:00:00`).getDay()] : TURNOS.flat();
-  return HORAS_RESERVA.map(({ nombre, horas }) => ({
-    nombre,
-    horas: horas.filter(h => turnos.some(([a, c]) => h >= a && h < c)),
-  }));
+  return HORAS_RESERVA.map(({ nombre, horas }) => {
+    const abiertas = horas.filter(h => turnos.some(([a, c]) => h >= a && h < c));
+    return {
+      nombre,
+      servicio: abiertas.length > 0,
+      horas: iso && ahora ? abiertas.filter(h => `${iso} ${h}` > `${ahora.iso} ${ahora.hora}`) : abiertas,
+    };
+  });
 }
 
-/** Día de la semana y hora en Madrid, esté donde esté quien mira la web. */
-export function ahoraEnMadrid(fecha = new Date()): { dia: number; hora: string } {
+/** Fecha, día de la semana y hora en Madrid, esté donde esté quien mira la web. */
+export function ahoraEnMadrid(fecha = new Date()): { iso: string; dia: number; hora: string } {
   const p = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).formatToParts(fecha);
   const de = (t: string) => p.find(x => x.type === t)?.value ?? '';
   return {
+    iso: `${de('year')}-${de('month')}-${de('day')}`,
     dia: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(de('weekday')),
     hora: `${de('hour')}:${de('minute')}`,
   };

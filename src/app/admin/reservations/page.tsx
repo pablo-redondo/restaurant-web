@@ -29,7 +29,8 @@ export default function AdminReservationsPage() {
   const [dateFilter,   setDateFilter]   = useState('');
   const [search,       setSearch]       = useState('');
   const [page,         setPage]         = useState(1);
-  const [total,        setTotal]        = useState(0);
+  const [total,        setTotal]        = useState<number | null>(null);
+  const [hayMas,       setHayMas]       = useState(false);
   const [aviso,        setAviso]        = useState('');
 
   // El panel enlaza aquí con ?status=pending
@@ -48,7 +49,8 @@ export default function AdminReservationsPage() {
       limit: LIMIT,
     }).then((res) => {
       setReservations(res.reservations);
-      setTotal(res.total);
+      setTotal(res.total ?? null);
+      setHayMas(res.total !== undefined ? page * LIMIT < res.total : res.reservations.length === LIMIT);
     }).catch((err) => setError(describeApiError(err))).finally(() => setLoading(false));
   };
 
@@ -68,7 +70,6 @@ export default function AdminReservationsPage() {
         (r.user_email ?? '').toLowerCase().includes(search.toLowerCase()))
     : reservations;
 
-  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
   return (
     <div>
@@ -149,13 +150,13 @@ export default function AdminReservationsPage() {
             </table>
           </div>
         )}
-        {!loading && !error && totalPages > 1 && (
+        {!loading && !error && (page > 1 || hayMas) && (
           <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-linea px-5 py-4">
-            <p>Del {(page - 1) * LIMIT + 1} al {Math.min(page * LIMIT, total)} de {total}</p>
+            <p>{total !== null && `Del ${(page - 1) * LIMIT + 1} al ${Math.min(page * LIMIT, total)} de ${total}`}</p>
             <div className="flex items-center gap-3">
               <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="btn btn-linea btn-sm">Anterior</button>
-              <span className="font-bold tabular-nums">{page} de {totalPages}</span>
-              <button onClick={() => setPage(p => p + 1)} disabled={page >= totalPages} className="btn btn-linea btn-sm">Siguiente</button>
+              <span className="font-bold tabular-nums">Página {page}</span>
+              <button onClick={() => setPage(p => p + 1)} disabled={!hayMas} className="btn btn-linea btn-sm">Siguiente</button>
             </div>
           </div>
         )}

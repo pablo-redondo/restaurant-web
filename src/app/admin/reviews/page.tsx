@@ -30,7 +30,7 @@ export default function AdminReviewsPage() {
     reviewsApi.list({ limit: 100 }).then(({ reviews, average_rating, total }) => {
       setReviews(reviews);
       setAvg(average_rating !== null ? Number(average_rating) : null);
-      setTotal(total);
+      setTotal(total ?? reviews.length);
     }).catch((err) => setError(describeApiError(err))).finally(() => setLoading(false));
   }, []);
 

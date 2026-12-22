@@ -267,6 +267,27 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
     expect(screen.queryByRole('button', { name: '20:00' })).not.toBeInTheDocument();
   });
 
+  it('hoy solo ofrece las horas que quedan, y ninguna cuando ya ha pasado la última', async () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    const user = userEvent.setup();
+    try {
+      jest.setSystemTime(new Date('2026-12-22T17:00:00Z')); // las 18:00 en Madrid
+      const { unmount } = render(<ReservationsPage />);
+      await user.click(screen.getByRole('button', { name: 'martes, 22 de diciembre' }));
+      expect(screen.queryByRole('button', { name: '13:30' })).not.toBeInTheDocument();
+      expect(screen.getByText('Ya no quedan horas hoy')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '20:30' })).toBeEnabled();
+      unmount();
+
+      jest.setSystemTime(new Date('2026-12-22T21:30:00Z')); // las 22:30
+      render(<ReservationsPage />);
+      expect(screen.getByRole('button', { name: 'martes, 22 de diciembre' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'miércoles, 23 de diciembre' })).toBeEnabled();
+    } finally {
+      jest.setSystemTime(new Date(2026, 11, 22, 10));
+    }
+  });
+
   it('al pasar a un domingo quita las cenas y suelta la hora de cena ya elegida', async () => {
     mockedUseAuth.mockReturnValue({ user: null, loading: false });
     const user = userEvent.setup();

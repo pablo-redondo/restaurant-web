@@ -37,9 +37,9 @@ export default function AdminDashboard() {
     });
     Promise.all([
       Promise.all(fechas.map(d => reservationsApi.listAll({ date: isoLocal(d), limit: 100 }))),
-      reservationsApi.listAll({ status: 'pending', limit: 1 }),
+      reservationsApi.listAll({ status: 'pending', limit: 100 }),
       tablesApi.list({ includeInactive: true }),
-      reviewsApi.list({ limit: 1 }),
+      reviewsApi.list({ limit: 100 }),
     ]).then(([porDia, pendientes, mesas, resenas]) => {
       setPanel({
         hoy: vivas(porDia[0].reservations).sort((a, b) => a.time.localeCompare(b.time)),
@@ -50,10 +50,10 @@ export default function AdminDashboard() {
           comensales: comensales(vivas(r.reservations)),
           reservas: vivas(r.reservations).length,
         })),
-        pendientes: pendientes.total,
+        pendientes: pendientes.total ?? pendientes.reservations.length,
         mesas: { activas: mesas.tables.filter(t => t.is_active).length, total: mesas.tables.length },
         nota: resenas.average_rating !== null ? Number(resenas.average_rating) : null,
-        resenas: resenas.total,
+        resenas: resenas.total ?? resenas.reviews.length,
       });
     }).catch((err) => setError(describeApiError(err)));
   }, []);

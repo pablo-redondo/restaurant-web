@@ -20,7 +20,9 @@ describe('estado de apertura', () => {
 
   it('usa la hora de Madrid, no la del visitante', () => {
     // 22 dic 2026 es martes; 12:45 UTC son las 13:45 en Madrid.
-    expect(ahoraEnMadrid(new Date('2026-12-22T12:45:00Z'))).toEqual({ dia: 2, hora: '13:45' });
+    expect(ahoraEnMadrid(new Date('2026-12-22T12:45:00Z'))).toEqual({ iso: '2026-12-22', dia: 2, hora: '13:45' });
+    // Y la fecha: a las 23:30 UTC en Madrid ya es el día siguiente.
+    expect(ahoraEnMadrid(new Date('2026-12-22T23:30:00Z'))).toEqual({ iso: '2026-12-23', dia: 3, hora: '00:30' });
   });
 });
 
@@ -36,6 +38,14 @@ describe('horas reservables', () => {
     expect(de('2026-12-27')).toEqual([['13:30', '14:00', '14:30', '15:00'], []]);
     expect(de('2026-12-28')).toEqual([[], []]);
     expect([0, 1, 2, 3, 4, 5, 6].filter(cierraElDia)).toEqual([1]);
+  });
+
+  it('hoy quita las horas que ya han pasado, también la de este mismo minuto', () => {
+    const hoy = (hora: string) => horasReserva('2026-12-22', { iso: '2026-12-22', hora }).map(t => t.horas);
+    expect(hoy('14:00')).toEqual([['14:30', '15:00'], ['20:30', '21:00', '21:30', '22:00']]);
+    expect(hoy('22:10')).toEqual([[], []]);
+    expect(horasReserva('2026-12-22', { iso: '2026-12-22', hora: '18:00' })[0].servicio).toBe(true);
+    expect(horasReserva('2026-12-23', { iso: '2026-12-22', hora: '22:10' }).map(t => t.horas)).toEqual(de('2026-12-23'));
   });
 
   it('sin fecha elegida ofrece todas las horas de apertura', () => {

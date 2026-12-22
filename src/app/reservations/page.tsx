@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { tablesApi, reservationsApi, describeApiError } from '@/lib/api';
 import { fechaLarga, isoLocal } from '@/lib/fechas';
-import { cierraElDia, horasReserva } from '@/lib/horario';
+import { ahoraEnMadrid, cierraElDia, horasReserva } from '@/lib/horario';
 import type { Table } from '@/types';
 import MesaVista from '@/components/mesa/MesaVista';
 import BackButton from '@/components/BackButton';
@@ -25,8 +25,8 @@ const MONTHS = [
 ];
 
 function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: string) => void }) {
-  const todayDate = new Date();
-  todayDate.setHours(0, 0, 0, 0);
+  const ahora = ahoraEnMadrid();
+  const todayDate = new Date(`${ahora.iso}T00:00:00`);
   const [viewYear, setViewYear] = useState(todayDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(todayDate.getMonth());
 
@@ -73,20 +73,22 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
           const iso = isoLocal(day);
           const isPast = day < todayDate;
           const cierra = cierraElDia(day.getDay());
+          // Hoy, pasada la última hora de la cena, ya no queda nada que reservar.
+          const completo = !horasReserva(iso, ahora).some(({ horas }) => horas.length > 0);
           const isSelected = iso === selected;
           const isToday = day.getTime() === todayDate.getTime();
           return (
             <button
               key={iso}
               type="button"
-              disabled={isPast || cierra}
+              disabled={isPast || completo}
               onClick={() => onSelect(iso)}
               aria-label={cierra ? `${fechaLarga(iso)}, cerrado` : fechaLarga(iso)}
               aria-pressed={isSelected}
               aria-current={isToday ? 'date' : undefined}
               className={`flex aspect-square w-full items-center justify-center rounded-full text-[17px] font-bold tabular-nums transition-colors
                 ${isSelected ? 'bg-tomate text-white'
-                : isPast || cierra ? 'cursor-not-allowed font-normal text-tinta/35'
+                : isPast || completo ? 'cursor-not-allowed font-normal text-tinta/35'
                 : isToday   ? 'border-[3px] border-tinta hover:bg-white'
                 :             'hover:bg-white'}`}
             >
@@ -156,6 +158,11 @@ export default function ReservationsPage() {
   const [success, setSuccess] = useState(false);
   const [reservationId, setReservationId] = useState<number | null>(null);
 
+  // La página se prerenderiza en el build: el calendario espera al navegador
+  // para no arrastrar como «hoy» el día en que se compiló.
+  const [montado, setMontado] = useState(false);
+  useEffect(() => { setMontado(true); }, []);
+
   // Se lee sin re-render: solo decide si mostrar el aviso de cold start en la
   // primerísima petición que hace la página (tablesApi.list o, si se llega a
   // este componente ya en el paso 3 tras volver de login, reservationsApi.create).
@@ -222,7 +229,7 @@ export default function ReservationsPage() {
   const elegirDia = (iso: string) => {
     setDate(iso);
     // Una hora elegida antes puede no existir ese día (cena en domingo): se suelta.
-    setTime(prev => (horasReserva(iso).some(({ horas }) => horas.includes(prev)) ? prev : ''));
+    setTime(prev => (horasReserva(iso, ahoraEnMadrid()).some(({ horas }) => horas.includes(prev)) ? prev : ''));
   };
 
   const goToStep2 = () => {
@@ -311,15 +318,15 @@ export default function ReservationsPage() {
           <div>
             {step === 1 && (
               <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-                <Calendar selected={date} onSelect={elegirDia} />
+                {montado ? <Calendar selected={date} onSelect={elegirDia} /> : <div className="min-h-[440px]" />}
                 <div className="space-y-9">
                   <div>
                     <h2 className="cartel mb-4 text-[34px]">Hora</h2>
-                    {horasReserva(date || undefined).map(({ nombre, horas }) => (
+                    {horasReserva(date || undefined, montado ? ahoraEnMadrid() : undefined).map(({ nombre, servicio, horas }) => (
                       <div key={nombre} role="group" aria-label={nombre} className="mb-4">
                         <p className="mb-2">{nombre}</p>
                         <div className="flex min-h-[46px] flex-wrap items-center gap-2">
-                          {horas.length === 0 && <p className="font-bold">Sin servicio este día</p>}
+                          {horas.length === 0 && <p className="font-bold">{servicio ? 'Ya no quedan horas hoy' : 'Sin servicio este día'}</p>}
                           {horas.map(t => (
                             <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={time === t}
                               className={`min-h-[46px] rounded-full px-[18px] font-bold tabular-nums transition-colors ${time === t ? 'bg-tomate text-white' : 'bg-white hover:bg-tinta hover:text-white'}`}>

@@ -138,6 +138,7 @@ export const tablesApi = {
 };
 
 // Reservations
+// `total` es opcional: la API desplegada no lo devuelve ni aquí ni en las reseñas.
 export const reservationsApi = {
   create: (data: { table_id: number; date: string; time: string; guests: number; notes?: string }) =>
     request<{ reservation: import('@/types').Reservation }>('/api/reservations', {
@@ -150,7 +151,7 @@ export const reservationsApi = {
     if (params?.status) qs.set('status', params.status);
     if (params?.page)   qs.set('page',   String(params.page));
     if (params?.limit)  qs.set('limit',  String(params.limit));
-    return request<{ reservations: import('@/types').Reservation[]; page: number; total: number }>(
+    return request<{ reservations: import('@/types').Reservation[]; page: number; total?: number }>(
       `/api/reservations${qs.toString() ? '?' + qs.toString() : ''}`
     );
   },
@@ -177,7 +178,7 @@ export const reviewsApi = {
     const qs = new URLSearchParams();
     if (params?.page)  qs.set('page',  String(params.page));
     if (params?.limit) qs.set('limit', String(params.limit));
-    return request<{ reviews: import('@/types').Review[]; average_rating: number | null; total: number; page: number }>(
+    return request<{ reviews: import('@/types').Review[]; average_rating: number | null; total?: number; page: number }>(
       `/api/reviews${qs.toString() ? '?' + qs.toString() : ''}`
     );
   },
