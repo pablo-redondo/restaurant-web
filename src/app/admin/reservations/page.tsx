@@ -3,18 +3,20 @@
 import { useEffect, useState } from 'react';
 import { reservationsApi, describeApiError } from '@/lib/api';
 import type { Reservation } from '@/types';
+import { horaCorta, isoLocal } from '@/lib/fechas';
+import StatusBadge from '@/components/StatusBadge';
 import ErrorState from '@/components/ErrorState';
 
 function formatDate(dateStr: string) {
   const d = new Date(String(dateStr).substring(0, 10) + 'T12:00:00');
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 const TABS = [
-  { value: '',          label: 'Todas',       active: 'bg-[#172E22] text-white' },
-  { value: 'pending',   label: 'Pendientes',  active: 'bg-[rgba(217,119,6,0.10)] text-[#92400E] border border-[rgba(217,119,6,0.2)]' },
-  { value: 'confirmed', label: 'Confirmadas', active: 'bg-[rgba(13,146,84,0.10)] text-[#065F3A] border border-[rgba(13,146,84,0.2)]' },
-  { value: 'cancelled', label: 'Canceladas',  active: 'bg-[rgba(220,38,38,0.10)] text-[#991B1B] border border-[rgba(220,38,38,0.2)]' },
+  { value: '',          label: 'Todas' },
+  { value: 'pending',   label: 'Pendientes' },
+  { value: 'confirmed', label: 'Confirmadas' },
+  { value: 'cancelled', label: 'Canceladas' },
 ];
 
 const LIMIT = 10;
@@ -28,6 +30,13 @@ export default function AdminReservationsPage() {
   const [search,       setSearch]       = useState('');
   const [page,         setPage]         = useState(1);
   const [total,        setTotal]        = useState(0);
+  const [aviso,        setAviso]        = useState('');
+
+  // El panel enlaza aquí con ?status=pending
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get('status');
+    if (s && TABS.some(t => t.value === s)) setStatusFilter(s);
+  }, []);
 
   const load = () => {
     setLoading(true);
@@ -46,10 +55,11 @@ export default function AdminReservationsPage() {
   useEffect(() => { load(); }, [statusFilter, dateFilter, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateStatus = async (id: number, status: string) => {
+    setAviso('');
     try {
       const { reservation } = await reservationsApi.update(id, { status });
       setReservations(prev => prev.map(r => r.id === id ? { ...r, ...reservation } : r));
-    } catch { alert('Error al actualizar'); }
+    } catch (err) { setAviso(describeApiError(err)); }
   };
 
   const filtered = search
@@ -62,132 +72,90 @@ export default function AdminReservationsPage() {
 
   return (
     <div>
-      {/* Filter bar */}
-      <div className="bg-white border border-[#C4D5CA] rounded-[4px] p-3 px-4 mb-3 flex flex-wrap gap-2 items-center">
-        <div className="flex items-center gap-1.5 bg-[#F0F4F0] border border-[#C4D5CA] rounded-[3px] px-3 py-[7px] text-[13px] flex-1 min-w-[180px]">
-          <span aria-hidden="true" className="text-[#5A6B60]">🔍</span>
-          <input
-            aria-label="Buscar reservas por nombre o email"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar por nombre o email…"
-            className="bg-transparent outline-none flex-1 text-[13px] text-[#172E22] placeholder-[#5A6B60]"
-          />
-        </div>
-        <select
-          value={dateFilter}
-          onChange={e => { setDateFilter(e.target.value); setPage(1); }}
-          className="border border-[#C4D5CA] rounded-[3px] px-3 py-[7px] text-[13px] text-[#172E22] bg-white outline-none"
-        >
-          <option value="">Todas las fechas</option>
-          <option value={new Date().toISOString().split('T')[0]}>Hoy</option>
-        </select>
-        <div className="flex gap-1">
-          {TABS.map(({ value, label, active }) => (
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="flex max-w-full overflow-x-auto rounded-full bg-white p-1.5" role="group" aria-label="Filtrar por estado">
+          {TABS.map(({ value, label }) => (
             <button
-              key={value}
+              key={value} aria-pressed={statusFilter === value}
               onClick={() => { setStatusFilter(value); setPage(1); }}
-              className={`px-3 py-[6px] rounded-[3px] text-[11px] font-bold tracking-[0.3px] transition-all ${
-                statusFilter === value ? active : 'text-[#5A6B60] hover:bg-[#F0F4F0]'
-              }`}
+              className={`min-h-[42px] shrink-0 rounded-full px-4 text-[16px] font-bold transition-colors ${statusFilter === value ? 'bg-tinta text-white' : 'hover:bg-[#EEF2F0]'}`}
             >
               {label}
             </button>
           ))}
         </div>
+        <input
+          aria-label="Buscar en esta página por nombre o email" type="search" value={search} onChange={e => setSearch(e.target.value)}
+          placeholder="Nombre o email" className="campo min-w-[180px] flex-1 !rounded-full !px-5"
+        />
+        <div className="flex items-center gap-2">
+          <input
+            aria-label="Filtrar por fecha" type="date" value={dateFilter}
+            onChange={e => { setDateFilter(e.target.value); setPage(1); }} className="campo !w-auto !rounded-full !px-5"
+          />
+          <button onClick={() => { setDateFilter(dateFilter ? '' : isoLocal(new Date())); setPage(1); }} className="btn btn-linea btn-sm !min-h-[54px]">
+            {dateFilter ? 'Todas las fechas' : 'Hoy'}
+          </button>
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-[#C4D5CA] rounded-[4px] overflow-hidden">
+      {aviso && <p role="alert" className="aviso-error mb-4">{aviso}</p>}
+
+      <div className="overflow-hidden rounded-ficha bg-white">
         {loading ? (
-          <p className="text-[#5A6B60] p-8 text-center text-sm">Cargando...</p>
+          <p role="status" className="p-14 text-center font-bold">Cargando...</p>
         ) : error ? (
-          <ErrorState message={error} onRetry={load} />
+          <ErrorState message={error} onRetry={load} className="!rounded-none" />
         ) : filtered.length === 0 ? (
-          <p className="text-[#5A6B60] p-8 text-center text-sm">No hay reservas.</p>
+          <p className="p-14 text-center">No hay reservas.</p>
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px]">
-            <thead>
-              <tr className="border-b border-[#C4D5CA]">
-                {['#', 'Cliente', 'Fecha · Hora', 'Mesa', 'Pax', 'Estado', 'Acciones'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold text-[#5A6B60] uppercase tracking-[2px] whitespace-nowrap">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F0F4F0]">
-              {filtered.map(r => (
-                <tr key={r.id} className="hover:bg-[#F8FAF8] transition-colors">
-                  <td className="px-4 py-3 text-[11px] text-[#5A6B60]">#{String(r.id).padStart(3, '0')}</td>
-                  <td className="px-4 py-3">
-                    <div className="text-[13px] font-semibold text-[#172E22]">{r.user_name ?? '—'}</div>
-                    <div className="text-[11px] text-[#5A6B60]">{r.user_email ?? ''}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="text-[13px] font-semibold text-[#172E22]">{formatDate(r.date)}</div>
-                    <div className="text-[11px] text-[#5A6B60]">{String(r.time ?? '').slice(0, 5)}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="text-[13px] font-semibold text-[#172E22]">
-                      {r.table_number != null ? `Mesa ${r.table_number}` : `Mesa #${r.table_id}`}
-                    </div>
-                    <div className="text-[11px] text-[#5A6B60]">{r.guests} pax</div>
-                  </td>
-                  <td className="px-4 py-3 text-[13px] text-[#172E22]">{r.guests}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-[10px] font-bold px-[9px] py-[3px] rounded-[2px] uppercase tracking-[0.5px] ${
-                      r.status === 'confirmed' ? 'bg-[rgba(13,146,84,0.1)] text-[#065F3A]'
-                      : r.status === 'cancelled' ? 'bg-[rgba(220,38,38,0.1)] text-[#991B1B]'
-                      : 'bg-[rgba(217,119,6,0.12)] text-[#92400E]'
-                    }`}>
-                      {r.status === 'confirmed' ? 'Confirmada' : r.status === 'cancelled' ? 'Cancelada' : 'Pendiente'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-1 flex-wrap">
-                      {r.status === 'pending' && (
-                        <button
-                          onClick={() => updateStatus(r.id, 'confirmed')}
-                          className="px-2 py-1 rounded-[2px] text-[11px] font-bold bg-[rgba(13,146,84,0.1)] text-[#065F3A] hover:bg-[rgba(13,146,84,0.2)] transition whitespace-nowrap"
-                        >
-                          ✓ Confirmar
-                        </button>
-                      )}
-                      {r.status !== 'cancelled' && (
-                        <button
-                          onClick={() => updateStatus(r.id, 'cancelled')}
-                          className="px-2 py-1 rounded-[2px] text-[11px] font-bold bg-[rgba(220,38,38,0.1)] text-[#991B1B] hover:bg-[rgba(220,38,38,0.2)] transition"
-                        >
-                          ✕{r.status === 'confirmed' ? ' Cancelar' : ''}
-                        </button>
-                      )}
-                      <button className="px-2 py-1 rounded-[2px] text-[11px] font-bold border border-[#C4D5CA] text-[#5A6B60] hover:border-[#172E22] hover:text-[#172E22] transition">
-                        Ver
-                      </button>
-                    </div>
-                  </td>
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[860px] text-left">
+              <thead className="border-b-2 border-linea text-[15px]">
+                <tr>
+                  {['Fecha', 'Cliente', 'Mesa', 'Pers.', 'Estado', ''].map((h, i) => (
+                    <th key={i} scope="col" className="px-5 py-4 font-bold">{h || <span className="sr-only">Acciones</span>}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y-2 divide-[#EEF2F0]">
+                {filtered.map(r => (
+                  <tr key={r.id} className="hover:bg-[#F8FAF9]">
+                    <td className="whitespace-nowrap px-5 py-3.5">
+                      <span className="cartel block text-[28px] tabular-nums">{horaCorta(r.time)}</span>
+                      <span className="text-[15px]">{formatDate(r.date)}</span>
+                    </td>
+                    <td className="max-w-[320px] px-5 py-3.5">
+                      <span className="block font-bold">{r.user_name ?? '—'} <span className="font-normal text-tinta-suave">#{r.id}</span></span>
+                      <span className="block text-[15px] text-tinta-suave">{r.user_email ?? ''}</span>
+                      {r.notes && <span className="mt-1 block text-[15px]">{r.notes}</span>}
+                    </td>
+                    <td className="px-5 py-3.5 font-bold tabular-nums">{r.table_number ?? r.table_id}</td>
+                    <td className="px-5 py-3.5 font-bold tabular-nums">{r.guests}</td>
+                    <td className="px-5 py-3.5"><StatusBadge status={r.status} /></td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex justify-end gap-2">
+                        {r.status === 'pending' && (
+                          <button onClick={() => updateStatus(r.id, 'confirmed')} className="btn btn-tinta btn-sm">Confirmar</button>
+                        )}
+                        {r.status !== 'cancelled' && (
+                          <button onClick={() => updateStatus(r.id, 'cancelled')} className="btn btn-linea btn-sm text-tomate-hondo">Cancelar</button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#F0F4F0]">
-            <div className="text-[12px] text-[#5A6B60]">
-              Mostrando {(page - 1) * LIMIT + 1}–{Math.min(page * LIMIT, total)} de {total} reservas
-            </div>
-            <div className="flex gap-1">
-              <button onClick={() => setPage(p => p - 1)} disabled={page === 1}
-                className="px-3 py-1 rounded-[3px] border border-[#C4D5CA] text-[#5A6B60] text-[12px] disabled:opacity-30">‹</button>
-              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1).map(n => (
-                <button key={n} onClick={() => setPage(n)}
-                  className={`px-3 py-1 rounded-[3px] text-[12px] font-bold ${
-                    page === n ? 'bg-[#172E22] text-white' : 'border border-[#C4D5CA] text-[#5A6B60]'
-                  }`}>{n}</button>
-              ))}
-              <button onClick={() => setPage(p => p + 1)} disabled={page >= totalPages}
-                className="px-3 py-1 rounded-[3px] border border-[#C4D5CA] text-[#5A6B60] text-[12px] disabled:opacity-30">›</button>
+        {!loading && !error && totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-linea px-5 py-4">
+            <p>Del {(page - 1) * LIMIT + 1} al {Math.min(page * LIMIT, total)} de {total}</p>
+            <div className="flex items-center gap-3">
+              <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="btn btn-linea btn-sm">Anterior</button>
+              <span className="font-bold tabular-nums">{page} de {totalPages}</span>
+              <button onClick={() => setPage(p => p + 1)} disabled={page >= totalPages} className="btn btn-linea btn-sm">Siguiente</button>
             </div>
           </div>
         )}

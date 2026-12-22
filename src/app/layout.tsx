@@ -1,31 +1,16 @@
-import type { Metadata } from 'next';
-import { Barlow_Condensed, Syne, Plus_Jakarta_Sans } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import PublicShell from './PublicShell';
-import ScrollProgress from '@/components/ScrollProgress';
-import CursorSpotlight from '@/components/CursorSpotlight';
-import CustomCursor from '@/components/CustomCursor';
 import ApiWarmup from '@/components/ApiWarmup';
 
-const barlowCondensed = Barlow_Condensed({
-  weight: ['800'],
+// Una sola familia con el eje de ancho (62–125 %): de cartel estrecho a rótulo
+// ancho sin cargar un segundo tipo.
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-barlow',
-  display: 'swap',
-});
-
-const syne = Syne({
-  weight: ['400', '600', '700', '800'],
-  subsets: ['latin'],
-  variable: '--font-syne',
-  display: 'swap',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  weight: ['300', '400', '500', '600', '700'],
-  subsets: ['latin'],
-  variable: '--font-jakarta',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
@@ -35,39 +20,29 @@ export const metadata: Metadata = {
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
   ),
   title: {
-    default: 'Restaurante Marqués — Alta cocina en Madrid desde 1987',
+    default: 'Restaurante Marqués, cocina de mercado en Gran Vía desde 1987',
     template: '%s · Restaurante Marqués',
   },
   description:
     'Restaurante Marqués, cocina de temporada en el corazón de Madrid desde 1987. Ingredientes de mercado, dos generaciones en la cocina y una sala única en Gran Vía.',
   keywords: ['restaurante madrid', 'restaurante gran vía', 'cocina de temporada madrid', 'marqués restaurante', 'reservar mesa madrid'],
-  icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
-  },
+  icons: { icon: '/favicon.svg', shortcut: '/favicon.svg' },
   openGraph: {
     siteName: 'Restaurante Marqués',
     locale: 'es_ES',
     type: 'website',
-    images: [{ url: '/hero.webp', width: 896, height: 1200, alt: 'Interior del restaurante Marqués' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Restaurante Marqués, una mesa puesta vista desde arriba' }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['/hero.webp'],
-  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
+
+export const viewport: Viewport = { themeColor: '#DB2A1A' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="es"
-      className={`${barlowCondensed.variable} ${syne.variable} ${plusJakarta.variable}`}
-    >
-      <body className="flex flex-col min-h-screen bg-[#F0F4F0]">
+    <html lang="es" className={archivo.variable} data-scroll-behavior="smooth">
+      <body className="flex min-h-screen flex-col">
         <ApiWarmup />
-        <ScrollProgress />
-        <CustomCursor />
-        <CursorSpotlight />
         <AuthProvider>
           <PublicShell>{children}</PublicShell>
         </AuthProvider>

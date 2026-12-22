@@ -1,45 +1,30 @@
 import type { Config } from 'tailwindcss';
 
+/**
+ * Sistema visual «La mesa».
+ *
+ * Campos planos de color a sangre, una sola familia tipográfica de ancho
+ * variable (Archivo) y todo ilustrado desde arriba, como una mesa puesta.
+ * Los colores salen del propio local: el terciopelo verde botella, la manzana
+ * que hay en cada mesa, y el mantel.
+ */
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./src/components/**/*.{ts,tsx}', './src/app/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        lime: '#C8DC2E',
-        forest: {
-          DEFAULT: '#172E22',
-          light: '#1A3D2D',
-          50:  '#F0F4F0',
-          100: '#E2ECE6',
-          200: '#C4D5CA',
-          300: '#A8CCBA',
-          400: '#7AAD94',
-          500: '#5A6B60',
-          600: '#4A6A58',
-          700: '#2A4A38',
-          800: '#1A3D2D',
-          900: '#172E22',
-        },
-        ok:   '#1A8A50',
-        warn: '#D97706',
-        err:  '#DC2626',
-        'amber-dark':   '#C07810',
-        'amber-darker': '#B07010',
+        tomate:  { DEFAULT: '#DB2A1A', hondo: '#B51E10' },
+        rosa:    { DEFAULT: '#FFC4CF', claro: '#FFF0F2' },
+        botella: { DEFAULT: '#0F4030', hondo: '#0A2E22' },
+        manzana: { DEFAULT: '#BFD730', hondo: '#5E6E0C' },
+        tinta:   { DEFAULT: '#0B2219', suave: '#4C5F56' },
+        linea:   '#D9E0DC',
       },
       fontFamily: {
-        hero:    ['var(--font-barlow)', 'Impact', 'sans-serif'],
-        heading: ['var(--font-syne)',   'Georgia', 'serif'],
-        body:    ['var(--font-jakarta)','system-ui', 'sans-serif'],
+        sans: ['var(--font-archivo)', 'Archivo', 'Arial Narrow', 'Arial', 'sans-serif'],
       },
-      borderRadius: {
-        btn:      '3px',
-        card:     '4px',
-        'card-lg':'6px',
-      },
+      borderRadius: { campo: '14px', ficha: '20px' },
+      maxWidth: { sala: '1320px' },
     },
   },
   plugins: [],

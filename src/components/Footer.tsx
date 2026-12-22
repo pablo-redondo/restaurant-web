@@ -1,45 +1,64 @@
 import Link from 'next/link';
+import EstadoLocal from './EstadoLocal';
+import { HORARIO } from '@/lib/horario';
+import { Manzana } from './mesa/Vajilla';
 
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="bg-[#0F1F17] px-5 sm:px-8 lg:px-[52px] pt-14 pb-7">
-      <div className="max-w-[1120px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-9 border-b border-[#1E3527]">
-          <div className="max-w-[280px]">
-            <Link href="/" className="font-heading font-semibold text-[18px] tracking-[4px] uppercase text-white">
-              MARQUÉS
+    <footer className="margen bg-tinta pb-8 pt-16 text-white sm:pt-20">
+      <div className="mx-auto max-w-sala">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:gap-12 lg:grid-cols-[1.5fr_1fr_1.2fr_.8fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Manzana className="h-12 w-12" />
+              <span className="cartel pt-1 text-[56px] uppercase !leading-none">Marqués</span>
             </Link>
-            <p className="text-[#5A7A68] text-[13px] leading-[1.7] mt-4">
-              Cocina de temporada con ingredientes de mercado, en el corazón de Madrid.
-            </p>
+            <EstadoLocal className="mt-6 text-manzana" />
           </div>
 
-          <div className="flex flex-wrap gap-x-16 gap-y-8">
-            <div>
-              <p className="text-[#4A6A58] text-[11px] font-bold tracking-[1.5px] uppercase mb-4">Navegación</p>
-              <nav className="flex flex-col gap-[10px] text-[13.5px]">
-                <Link href="/nosotros" className="text-[#8AB5A0] hover:text-white transition-colors">Nosotros</Link>
-                <Link href="/carta" className="text-[#8AB5A0] hover:text-white transition-colors">Carta</Link>
-                <Link href="/contacto" className="text-[#8AB5A0] hover:text-white transition-colors">Contacto</Link>
-              </nav>
-            </div>
-            <div>
-              <p className="text-[#4A6A58] text-[11px] font-bold tracking-[1.5px] uppercase mb-4">Contacto</p>
-              <div className="flex flex-col gap-[10px] text-[13.5px] text-[#8AB5A0]">
-                <span>Gran Vía, 45 · Madrid</span>
-                <a href="tel:+34910000000" className="hover:text-white transition-colors">+34 91 000 0000</a>
-              </div>
-            </div>
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className="rotulo mb-4 text-rosa">Dónde</h2>
+            <address className="space-y-1 not-italic">
+              <p>Calle Gran Vía, 45</p>
+              <p>28013 Madrid</p>
+              <p className="pt-2"><a href="tel:+34910000000" className="hover:text-manzana">+34 91 000 0000</a></p>
+              <p><a href="mailto:info@marquesmadrid.es" className="hover:text-manzana">info@marquesmadrid.es</a></p>
+            </address>
           </div>
+
+          <div>
+            <h2 className="rotulo mb-4 text-rosa">Horario</h2>
+            <dl className="space-y-3">
+              {HORARIO.map(h => (
+                <div key={h.dias}>
+                  <dt className="font-bold">{h.dias}</dt>
+                  <dd className="tabular-nums text-white/80">
+                    {h.comida
+                      ? [h.comida, h.cena].filter(Boolean).map(t => <span key={t} className="block whitespace-nowrap">{t}</span>)
+                      : 'Cerrado'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <nav aria-label="Pie">
+            <h2 className="rotulo mb-4 text-rosa">La casa</h2>
+            <ul className="space-y-1">
+              {[['/carta', 'Carta'], ['/nosotros', 'Nosotros'], ['/contacto', 'Contacto'], ['/reservations', 'Reservar mesa']].map(([href, label]) => (
+                <li key={href}><Link href={href} className="hover:text-manzana">{label}</Link></li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
-          <p className="text-[12px] text-[#4A6A58]">&copy; {year} Restaurante Marqués</p>
-          <div className="flex gap-5 text-[12px] text-[#6E8C7C]">
-            <Link href="/privacidad" className="hover:text-white transition-colors">Privacidad</Link>
-            <Link href="/aviso-legal" className="hover:text-white transition-colors">Aviso legal</Link>
-          </div>
+        <div className="mt-16 flex flex-wrap justify-between gap-x-8 gap-y-3 border-t-2 border-white/15 pt-6 text-[15px] text-white/75">
+          <p>© {year} Restaurante Marqués</p>
+          <p className="flex gap-6">
+            <Link href="/privacidad" className="hover:text-manzana">Privacidad</Link>
+            <Link href="/aviso-legal" className="hover:text-manzana">Aviso legal</Link>
+          </p>
         </div>
       </div>
     </footer>

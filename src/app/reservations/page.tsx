@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { tablesApi, reservationsApi, describeApiError } from '@/lib/api';
+import { fechaLarga, isoLocal } from '@/lib/fechas';
 import type { Table } from '@/types';
+import MesaVista from '@/components/mesa/MesaVista';
 import BackButton from '@/components/BackButton';
 import ErrorState from '@/components/ErrorState';
 
@@ -45,37 +47,46 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
     else setViewMonth(m => m + 1);
   };
 
-  const toISO = (d: Date) => d.toISOString().split('T')[0];
+  const esMesActual = viewYear === todayDate.getFullYear() && viewMonth === todayDate.getMonth();
+  const flecha = 'grid h-11 w-11 place-items-center rounded-full bg-white transition-colors hover:bg-tinta hover:text-white disabled:opacity-30 disabled:pointer-events-none';
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <button onClick={prevMonth} className="w-8 h-8 flex items-center justify-center text-[#5A6B60] hover:text-[#172E22] transition-colors text-lg">‹</button>
-        <p className="font-heading font-semibold text-[#172E22] text-[15px]">{MONTHS[viewMonth]} {viewYear}</p>
-        <button onClick={nextMonth} className="w-8 h-8 flex items-center justify-center text-[#5A6B60] hover:text-[#172E22] transition-colors text-lg">›</button>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="cartel text-[34px]" aria-live="polite">{MONTHS[viewMonth]} {viewYear}</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={prevMonth} disabled={esMesActual} aria-label="Mes anterior" className={flecha}>
+            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2 2 9l7 7" /></svg>
+          </button>
+          <button type="button" onClick={nextMonth} aria-label="Mes siguiente" className={flecha}>
+            <svg aria-hidden="true" width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m2 2 7 7-7 7" /></svg>
+          </button>
+        </div>
       </div>
-      <div className="grid grid-cols-7 mb-1">
-        {WEEKDAYS.map(d => (
-          <div key={d} className="text-center text-[10px] font-bold text-[#5A6B60] uppercase tracking-wide py-1">{d}</div>
-        ))}
+      <div className="mb-1 grid grid-cols-7">
+        {WEEKDAYS.map(d => <div key={d} className="py-1 text-center text-[15px]">{d}</div>)}
       </div>
-      <div className="grid grid-cols-7 gap-0.5">
+      <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
           if (!day) return <div key={`e${i}`} />;
-          const iso = toISO(day);
+          const iso = isoLocal(day);
           const isPast = day < todayDate;
           const isSelected = iso === selected;
           const isToday = day.getTime() === todayDate.getTime();
           return (
             <button
               key={iso}
+              type="button"
               disabled={isPast}
               onClick={() => onSelect(iso)}
-              className={`w-full aspect-square flex items-center justify-center text-[13px] rounded-full transition-colors
-                ${isSelected ? 'bg-[#172E22] text-white font-semibold'
-                : isPast    ? 'text-[#C4D5CA] cursor-not-allowed'
-                : isToday   ? 'text-[#172E22] font-bold underline hover:bg-[#E2ECE6]'
-                :              'text-[#172E22] hover:bg-[#E2ECE6]'}`}
+              aria-label={fechaLarga(iso)}
+              aria-pressed={isSelected}
+              aria-current={isToday ? 'date' : undefined}
+              className={`flex aspect-square w-full items-center justify-center rounded-full text-[17px] font-bold tabular-nums transition-colors
+                ${isSelected ? 'bg-tomate text-white'
+                : isPast    ? 'cursor-not-allowed font-normal text-tinta/35'
+                : isToday   ? 'border-[3px] border-tinta hover:bg-white'
+                :             'hover:bg-white'}`}
             >
               {day.getDate()}
             </button>
@@ -86,25 +97,43 @@ function Calendar({ selected, onSelect }: { selected: string; onSelect: (d: stri
   );
 }
 
-const TIMES = ['13:00','13:30','14:00','14:30','15:00','20:00','20:30','21:00','21:30','22:00'];
-const STEPS = ['Fecha y hora', 'Mesa', 'Confirmación'];
+const TURNOS = [
+  { nombre: 'Comida', horas: ['13:00', '13:30', '14:00', '14:30', '15:00'] },
+  { nombre: 'Cena',   horas: ['20:00', '20:30', '21:00', '21:30', '22:00'] },
+];
+const STEPS = ['Día y hora', 'Mesa', 'Confirmar'];
+const MAX_GUESTS = 20;
 
 function Stepper({ current }: { current: number }) {
   return (
-    <div className="bg-white border border-[#C4D5CA] rounded-card flex overflow-hidden mb-8">
+    <ol className="grid grid-cols-3 gap-2 sm:gap-4">
       {STEPS.map((label, i) => {
         const n = i + 1;
-        const done   = current > n;
-        const active = current === n;
         return (
-          <div key={label} className={`flex-1 flex items-center justify-center sm:justify-start gap-2 sm:gap-3 px-2 sm:px-5 py-3 sm:py-4 text-[13px] border-r border-[#C4D5CA] last:border-r-0 ${done ? 'text-[#1A8A50]' : active ? 'text-[#172E22] font-semibold' : 'text-[#C4D5CA]'}`}>
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${done ? 'bg-[#1A8A50] text-white' : active ? 'bg-[#172E22] text-white' : 'bg-[#E2ECE6] text-[#C4D5CA]'}`}>
-              {done ? '✓' : n}
-            </span>
-            <span className="hidden sm:inline">{label}</span>
-          </div>
+          <li key={label} aria-current={current === n ? 'step' : undefined} className={current >= n ? '' : 'text-tinta/55'}>
+            <span className={`block h-2.5 rounded-full transition-colors duration-500 ${current >= n ? 'bg-tomate' : 'bg-white'}`} />
+            <span className="mt-2.5 block text-[15px] font-bold sm:text-[17px]">{label}</span>
+          </li>
         );
       })}
+    </ol>
+  );
+}
+
+/** Comanda que se va rellenando con lo elegido. Es también el ticket final. */
+function Comanda({ filas, pie, className = '' }: { filas: { label: string; value: string }[]; pie?: React.ReactNode; className?: string }) {
+  return (
+    <div className={`comanda px-7 pb-10 pt-10 ${className}`}>
+      <p className="cartel border-b-2 border-dashed border-linea pb-4 text-center text-[42px] uppercase">Marqués</p>
+      <dl className="divide-y-2 divide-dashed divide-linea">
+        {filas.map(({ label, value }) => (
+          <div key={label} className="flex min-h-[54px] items-center justify-between gap-6 py-3">
+            <dt>{label}</dt>
+            <dd key={value} className="anim-aparecer text-right font-bold">{value || <span className="font-normal text-tinta/50">Por elegir</span>}</dd>
+          </div>
+        ))}
+      </dl>
+      {pie}
     </div>
   );
 }
@@ -133,6 +162,13 @@ export default function ReservationsPage() {
   // este componente ya en el paso 3 tras volver de login, reservationsApi.create).
   const isFirstRequestRef = useRef(true);
 
+  // La portada enlaza con ?guests=N. Se lee aquí (y no con useSearchParams)
+  // para que la página siga prerenderizándose entera.
+  useEffect(() => {
+    const n = Number(new URLSearchParams(window.location.search).get('guests'));
+    if (Number.isInteger(n) && n >= 1 && n <= MAX_GUESTS) setGuests(n);
+  }, []);
+
   useEffect(() => {
     if (authLoading || !user) return;
     const raw = sessionStorage.getItem(PENDING_RESERVATION_KEY);
@@ -154,6 +190,15 @@ export default function ReservationsPage() {
     } catch { /* draft corrupto, se ignora */ }
   }, [user, authLoading]);
 
+  // Cada paso tiene una altura distinta: al cambiar, se vuelve a la cabecera.
+  const cabeceraRef = useRef<HTMLHeadingElement>(null);
+  const pasoAnteriorRef = useRef(step);
+  useEffect(() => {
+    if (pasoAnteriorRef.current === step) return;
+    pasoAnteriorRef.current = step;
+    cabeceraRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [step]);
+
   // Carga las mesas disponibles para la fecha/hora/comensales actuales. Se
   // separa de goToStep2 para poder usarla también como acción de "Reintentar"
   // sin depender de que el usuario vuelva al paso 1 y pulse Continuar de nuevo.
@@ -162,7 +207,10 @@ export default function ReservationsPage() {
     setTablesError('');
     try {
       const res = await tablesApi.list({ date, time, guests });
-      setTables(res.tables.filter(t => t.is_active));
+      const libres = res.tables.filter(t => t.is_active);
+      setTables(libres);
+      // Si al cambiar día, hora o comensales la mesa elegida ya no está libre, se suelta.
+      setSelectedTable(prev => (prev && libres.some(t => t.id === prev.id) ? prev : null));
     } catch (err) {
       setTablesError(describeApiError(err));
       setTables([]);
@@ -209,191 +257,173 @@ export default function ReservationsPage() {
 
   const filteredTables = tables.filter(t => t.location === locationTab);
 
+  const personas = `${guests} ${guests === 1 ? 'persona' : 'personas'}`;
+  const filas = [
+    { label: 'Día', value: date && fechaLarga(date) },
+    { label: 'Hora', value: time },
+    { label: 'Comensales', value: personas },
+    { label: 'Mesa', value: selectedTable ? `Mesa ${selectedTable.number}, ${selectedTable.location}` : '' },
+  ];
+
   if (success) {
     return (
-      <div className="min-h-[calc(100vh-58px)] bg-[#F0F4F0] flex items-center justify-center px-4 py-12">
-        <div className="bg-white border border-[#C4D5CA] rounded-card-lg p-10 max-w-[500px] w-full text-center">
-          <div className="w-16 h-16 rounded-full bg-[#172E22] flex items-center justify-center mx-auto mb-6 text-[#C8DC2E] text-2xl font-bold">✓</div>
-          <h2 className="font-heading font-bold text-[28px] tracking-[-0.5px] text-[#172E22] mb-2">Solicitud enviada</h2>
-          <p className="text-[#5A6B60] text-[14px] mb-6">Confirmaremos su reserva a la mayor brevedad.</p>
-          <div className="bg-[#F0F4F0] rounded-card p-5 text-left mb-6 space-y-2 text-sm">
-            {[
-              { label: 'Fecha', value: date },
-              { label: 'Hora', value: time },
-              { label: 'Comensales', value: `${guests} persona${guests !== 1 ? 's' : ''}` },
-              { label: 'Mesa', value: `Mesa ${selectedTable?.number} · ${selectedTable?.location}` },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex justify-between">
-                <span className="text-[#5A6B60]">{label}</span>
-                <span className="text-[#172E22] font-medium">{value}</span>
-              </div>
-            ))}
+      <section className="margen flex min-h-[100svh] items-center overflow-hidden bg-manzana pb-20 pt-32">
+        <div className="mx-auto grid w-full max-w-[1040px] items-center gap-12 lg:grid-cols-[1fr_400px] lg:gap-16">
+          <div>
+            <h1 className="cartel cartel-lg">Solicitud enviada</h1>
+            <p className="mt-5 max-w-[28em] text-[19px]">
+              Te confirmaremos la reserva lo antes posible. Puedes ver su estado en «Mis reservas».
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button onClick={() => router.push('/reservations/me')} className="btn btn-tinta">Mis reservas</button>
+              <button onClick={() => router.push('/')} className="btn btn-linea">Volver al inicio</button>
+            </div>
+            <MesaVista comensales={guests} mesa="#DB2A1A" animada className="mt-12 hidden max-h-[230px] max-w-full lg:block" />
           </div>
-          {reservationId && (
-            <p className="font-mono text-[12px] text-[#5A6B60] mb-6">Ref: MRQ-{String(reservationId).padStart(5, '0')}</p>
-          )}
-          <div className="flex gap-3 justify-center">
-            <button onClick={() => router.push('/reservations/me')}
-              className="px-6 py-2.5 rounded-btn border border-[#C4D5CA] text-[#5A6B60] text-sm hover:border-[#172E22] hover:text-[#172E22] transition-colors">
-              Mis reservas
-            </button>
-            <button onClick={() => router.push('/')}
-              className="px-6 py-2.5 rounded-btn bg-[#172E22] text-white text-sm font-semibold hover:bg-[#1A3D2D] transition-colors">
-              Volver al inicio
-            </button>
+          <div className="[animation:imprimir_1.1s_steps(14)_both]">
+            <Comanda
+              filas={filas}
+              pie={reservationId && (
+                <p className="cartel mt-4 border-t-2 border-dashed border-linea pt-5 text-center text-[30px]">Ref: MRQ-{String(reservationId).padStart(5, '0')}</p>
+              )}
+            />
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
-  return (
-    <div className="min-h-[calc(100vh-58px)] bg-[#F0F4F0]">
-      <div className="bg-[#172E22] px-8 md:px-14 pt-11 pb-14">
-        <BackButton
-          variant="dark"
-          onClick={() => step > 1 ? setStep(s => s - 1) : router.push('/')}
-          className="mb-4"
-        />
-        <h1 className="font-heading font-bold text-[38px] tracking-[-0.5px] text-white mb-2">Reservar mesa</h1>
-        <p className="text-[#7AAD94] text-[14px]">Seleccione fecha, hora y número de comensales para ver disponibilidad.</p>
-      </div>
+  const redondo = 'grid h-14 w-14 place-items-center rounded-full bg-tinta text-[30px] font-bold leading-none text-white transition-transform hover:scale-105 active:scale-95 disabled:opacity-30';
 
-      <div className="max-w-[920px] mx-auto px-4 -mt-6 pb-12">
+  return (
+    <section className="margen min-h-[100svh] bg-rosa pb-20 pt-28 sm:pt-32">
+      <div className="mx-auto max-w-[1180px]">
+        <BackButton onClick={() => step > 1 ? setStep(s => s - 1) : router.push('/')} className="mb-3" />
+        <h1 ref={cabeceraRef} className="cartel cartel-lg mb-8 scroll-mt-36">Reservar mesa</h1>
         <Stepper current={step} />
 
-        {step === 1 && (
-          <div className="grid md:grid-cols-2 gap-5 mb-6">
-            <div className="bg-white border border-[#C4D5CA] rounded-card p-6">
-              <p className="text-[11px] font-bold text-[#5A6B60] uppercase tracking-[2px] mb-4 font-body">Fecha</p>
-              <Calendar selected={date} onSelect={setDate} />
-            </div>
-            <div className="space-y-5">
-              <div className="bg-white border border-[#C4D5CA] rounded-card p-6">
-                <p className="text-[11px] font-bold text-[#5A6B60] uppercase tracking-[2px] mb-4 font-body">Hora</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {TIMES.map(t => (
-                    <button key={t} onClick={() => setTime(t)}
-                      className={`py-2.5 rounded-btn text-sm font-medium transition-colors ${time === t ? 'bg-[#172E22] text-white' : 'border border-[#C4D5CA] text-[#172E22] hover:bg-[#E2ECE6]'}`}>
-                      {t}
-                    </button>
-                  ))}
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-14">
+          <div>
+            {step === 1 && (
+              <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+                <Calendar selected={date} onSelect={setDate} />
+                <div className="space-y-9">
+                  <div>
+                    <h2 className="cartel mb-4 text-[34px]">Hora</h2>
+                    {TURNOS.map(({ nombre, horas }) => (
+                      <div key={nombre} role="group" aria-label={nombre} className="mb-4">
+                        <p className="mb-2">{nombre}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {horas.map(t => (
+                            <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={time === t}
+                              className={`min-h-[46px] rounded-full px-[18px] font-bold tabular-nums transition-colors ${time === t ? 'bg-tomate text-white' : 'bg-white hover:bg-tinta hover:text-white'}`}>
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    <h2 className="cartel mb-4 text-[34px]">Comensales</h2>
+                    <div className="flex items-center gap-5">
+                      <button type="button" aria-label="Quitar un comensal" disabled={guests === 1} onClick={() => setGuests(g => Math.max(1, g - 1))} className={redondo}>−</button>
+                      <output aria-live="polite" className="cartel min-w-[1.1em] text-center text-[64px] tabular-nums">{guests}</output>
+                      <button type="button" aria-label="Añadir un comensal" disabled={guests === MAX_GUESTS} onClick={() => setGuests(g => Math.min(MAX_GUESTS, g + 1))} className={redondo}>+</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="bg-white border border-[#C4D5CA] rounded-card p-6">
-                <p className="text-[11px] font-bold text-[#5A6B60] uppercase tracking-[2px] mb-4 font-body">Comensales</p>
-                <div className="flex items-center gap-6">
-                  <button onClick={() => setGuests(g => Math.max(1, g - 1))}
-                    className="w-10 h-10 rounded-btn border border-[#C4D5CA] text-[#172E22] text-xl flex items-center justify-center hover:bg-[#E2ECE6] transition-colors">−</button>
-                  <span className="font-heading font-bold text-[30px] text-[#172E22] min-w-[2ch] text-center">{guests}</span>
-                  <button onClick={() => setGuests(g => Math.min(20, g + 1))}
-                    className="w-10 h-10 rounded-btn border border-[#C4D5CA] text-[#172E22] text-xl flex items-center justify-center hover:bg-[#E2ECE6] transition-colors">+</button>
-                  <span className="text-[#5A6B60] text-sm">personas</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {step === 2 && (
-          <div className="mb-6">
-            <div className="flex mb-4 bg-white border border-[#C4D5CA] rounded-card overflow-hidden w-fit">
-              {(['interior', 'terraza'] as const).map(loc => (
-                <button key={loc} onClick={() => setLocationTab(loc)}
-                  className={`px-6 py-3 text-sm font-medium capitalize transition-colors ${locationTab === loc ? 'bg-[#172E22] text-white' : 'text-[#5A6B60] hover:bg-[#E2ECE6]'}`}>
-                  {loc.charAt(0).toUpperCase() + loc.slice(1)}
+            {step === 2 && (
+              <div>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                  <h2 className="cartel cartel-sm">Elige sitio</h2>
+                  <div className="flex rounded-full bg-white p-1.5" role="group" aria-label="Zona">
+                    {(['interior', 'terraza'] as const).map(loc => (
+                      <button key={loc} type="button" onClick={() => setLocationTab(loc)} aria-pressed={locationTab === loc}
+                        className={`min-h-[44px] rounded-full px-6 font-bold transition-colors ${locationTab === loc ? 'bg-tinta text-white' : 'hover:bg-rosa'}`}>
+                        {loc.charAt(0).toUpperCase() + loc.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* El suelo de la sala, visto desde arriba */}
+                <div
+                  className={`min-h-[380px] rounded-ficha p-4 text-white transition-colors duration-500 sm:p-7 ${locationTab === 'interior' ? 'bg-botella' : 'bg-[#2F6FA3]'}`}
+                  style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.07) 2px, transparent 2px)', backgroundSize: '56px 56px' }}
+                >
+                  {loadingTables ? (
+                    <div className="grid min-h-[320px] place-content-center justify-items-center text-center" role="status">
+                      <MesaVista comensales={guests} animada className="mb-7 h-36 max-w-full animate-pulse" />
+                      <p className="cartel text-[30px]">Buscando mesas disponibles...</p>
+                      {isFirstRequestRef.current && <p className="mt-3 max-w-[30em]">{COLD_START_HINT}</p>}
+                    </div>
+                  ) : tablesError ? (
+                    <ErrorState message={tablesError} onRetry={loadTables} />
+                  ) : filteredTables.length === 0 ? (
+                    <div className="grid min-h-[320px] place-content-center text-center">
+                      <p className="cartel text-[30px]">No hay mesas disponibles en {locationTab}.</p>
+                      <p className="mt-3">Prueba en la otra zona o cambia la hora.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+                      {filteredTables.map(table => {
+                        const isSelected = selectedTable?.id === table.id;
+                        return (
+                          <button key={table.id} type="button" onClick={() => setSelectedTable(table)} aria-pressed={isSelected}
+                            className={`group flex flex-col items-center justify-between gap-4 rounded-campo px-3 pb-4 pt-5 text-center transition-colors ${table.capacity > 4 ? 'col-span-2' : ''} ${isSelected ? 'bg-manzana text-tinta' : 'hover:bg-white/15'}`}>
+                            <span className="flex h-[118px] w-full items-center justify-center sm:h-[132px]">
+                              <MesaVista comensales={table.capacity} mesa={isSelected ? '#DB2A1A' : '#fff'} silla={isSelected ? '#0B2219' : '#FFC4CF'}
+                                className="max-h-full max-w-full transition-transform duration-500 ease-[cubic-bezier(.2,1.4,.4,1)] group-hover:scale-[1.06]" />
+                            </span>
+                            <span>
+                              <span className="cartel block text-[28px]">Mesa {table.number}</span>
+                              <span className="block text-[16px]">{isSelected ? 'La tuya' : `Hasta ${table.capacity} personas`}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === 3 && selectedTable && (
+              <div className="rounded-ficha bg-white p-6 sm:p-9">
+                <h2 className="cartel cartel-sm mb-6">¿Algo que debamos saber?</h2>
+                <label htmlFor="reservation-notes" className="campo-label">Notas (opcional)</label>
+                <textarea id="reservation-notes" rows={4} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)}
+                  className="campo resize-none" placeholder="Alergias, silla para bebé, una celebración..." />
+                {bookingError && <p role="alert" className="aviso-error mt-5">{bookingError}</p>}
+                <button onClick={handleBook} disabled={booking || authLoading} className="btn btn-tomate mt-6 w-full !min-h-[60px] !text-[18px] sm:w-auto sm:!px-10">
+                  {booking ? 'Enviando...' : !user ? 'Inicia sesión para reservar' : 'Solicitar reserva'}
                 </button>
-              ))}
-            </div>
-            {loadingTables ? (
-              <div className="py-8 text-center">
-                <p className="text-[#5A6B60]">Buscando mesas disponibles...</p>
-                {isFirstRequestRef.current && (
-                  <p className="text-[#8A9C90] text-xs mt-2">{COLD_START_HINT}</p>
-                )}
-              </div>
-            ) : tablesError ? (
-              <div className="bg-white border border-[#C4D5CA] rounded-card">
-                <ErrorState message={tablesError} onRetry={loadTables} />
-              </div>
-            ) : filteredTables.length === 0 ? (
-              <div className="text-center py-12 bg-white border border-[#C4D5CA] rounded-card">
-                <p className="text-[#5A6B60]">No hay mesas disponibles en {locationTab}.</p>
-              </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
-                {filteredTables.map(table => {
-                  const isSelected = selectedTable?.id === table.id;
-                  return (
-                    <button key={table.id} onClick={() => setSelectedTable(table)}
-                      style={isSelected ? { border: '1px solid #172E22', background: '#fff' } : { border: '1px solid #1A8A50', background: 'rgba(13,146,84,0.04)' }}
-                      className="text-left rounded-card p-5 transition-all hover:brightness-95">
-                      <div className="w-2 h-2 rounded-full mb-3" style={{ background: isSelected ? '#172E22' : '#1A8A50' }} />
-                      <p className="font-heading font-bold text-[#172E22] text-lg">Mesa {table.number}</p>
-                      <p className="text-[#5A6B60] text-xs capitalize mt-1">{table.location}</p>
-                      <p className="text-[#5A6B60] text-xs">{table.capacity} personas</p>
-                      {isSelected && <p className="text-[#172E22] text-xs font-bold mt-2">Seleccionada ✓</p>}
-                    </button>
-                  );
-                })}
+                {booking && isFirstRequestRef.current && <p className="mt-3 text-[15px] text-tinta-suave">{COLD_START_HINT}</p>}
               </div>
             )}
-          </div>
-        )}
 
-        {step === 3 && selectedTable && (
-          <div className="bg-white border border-[#C4D5CA] rounded-card p-8 mb-6">
-            <h2 className="font-heading font-bold text-xl text-[#172E22] mb-6">Confirmar reserva</h2>
-            <div className="bg-[#F0F4F0] rounded-card p-5 mb-6 grid sm:grid-cols-2 gap-3 text-sm">
-              {[
-                { label: 'Fecha', value: date },
-                { label: 'Hora', value: time },
-                { label: 'Comensales', value: `${guests} persona${guests !== 1 ? 's' : ''}` },
-                { label: 'Mesa', value: `Mesa ${selectedTable.number} · ${selectedTable.location}` },
-              ].map(({ label, value }) => (
-                <div key={label}><span className="text-[#5A6B60]">{label}: </span><span className="text-[#172E22] font-medium">{value}</span></div>
-              ))}
+            <div className="mt-8 flex justify-between">
+              {step > 1 ? (
+                <button onClick={() => setStep(s => s - 1)} className="btn btn-linea">Atrás</button>
+              ) : <div />}
+              {step === 1 && (
+                <button onClick={goToStep2} disabled={!date || !time} className="btn btn-tinta !px-10">Continuar</button>
+              )}
+              {step === 2 && (
+                <button onClick={() => setStep(3)} disabled={!selectedTable} className="btn btn-tinta !px-10">Continuar</button>
+              )}
             </div>
-            <div className="mb-6">
-              <label htmlFor="reservation-notes" className="block text-[11px] font-bold text-[#5A6B60] uppercase tracking-[2px] mb-2 font-body">Notas (opcional)</label>
-              <textarea id="reservation-notes" rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)}
-                className="w-full border border-[#C4D5CA] rounded-btn px-4 py-3 text-[#172E22] text-[14px] placeholder-[#C4D5CA] focus:outline-none focus:border-[#172E22] transition-colors resize-none"
-                placeholder="Alergia al gluten, silla para bebé, ocasión especial..." />
-            </div>
-            {bookingError && (
-              <div className="bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.3)] text-[#991B1B] rounded-btn p-3 text-sm mb-4">{bookingError}</div>
-            )}
-            <button onClick={handleBook} disabled={booking || authLoading}
-              className="px-8 py-3 rounded-btn bg-[#172E22] text-white font-semibold text-sm hover:bg-[#1A3D2D] disabled:opacity-50 transition-colors">
-              {booking ? 'Enviando...' : !user ? 'Inicia sesión para reservar' : 'Solicitar reserva'}
-            </button>
-            {booking && isFirstRequestRef.current && (
-              <p className="text-[#8A9C90] text-xs mt-2">{COLD_START_HINT}</p>
-            )}
           </div>
-        )}
 
-        <div className="flex justify-between">
-          {step > 1 ? (
-            <button onClick={() => setStep(s => s - 1)}
-              className="px-6 py-2.5 rounded-btn border border-[#C4D5CA] text-[#5A6B60] text-sm hover:border-[#172E22] hover:text-[#172E22] transition-colors">
-              Atrás
-            </button>
-          ) : <div />}
-          {step === 1 && (
-            <button onClick={goToStep2} disabled={!date || !time}
-              className="px-8 py-2.5 rounded-btn bg-[#172E22] text-white text-sm font-semibold hover:bg-[#1A3D2D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              Continuar
-            </button>
-          )}
-          {step === 2 && (
-            <button onClick={() => setStep(3)} disabled={!selectedTable}
-              className="px-8 py-2.5 rounded-btn bg-[#172E22] text-white text-sm font-semibold hover:bg-[#1A3D2D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              Continuar
-            </button>
-          )}
+          <div className="lg:sticky lg:top-28">
+            <Comanda filas={filas} />
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

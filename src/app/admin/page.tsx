@@ -3,190 +3,136 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { reservationsApi, tablesApi, reviewsApi, describeApiError } from '@/lib/api';
+import { horaCorta, isoLocal } from '@/lib/fechas';
 import type { Reservation } from '@/types';
 import ErrorState from '@/components/ErrorState';
+import StatusBadge from '@/components/StatusBadge';
 
-interface DashStats {
-  todayCount: number;
-  pendingCount: number;
-  totalTables: number;
-  activeTables: number;
-  avgRating: number | null;
+const DIAS = 7;
+
+interface Dia { iso: string; etiqueta: string; numero: number; comensales: number; reservas: number }
+
+interface Panel {
+  hoy: Reservation[];
+  semana: Dia[];
+  pendientes: number;
+  mesas: { activas: number; total: number };
+  nota: number | null;
+  resenas: number;
 }
 
-const CHART_DATA = [
-  { conf: 60, pend: 20 },
-  { conf: 45, pend: 30 },
-  { conf: 80, pend: 15 },
-  { conf: 55, pend: 25 },
-  { conf: 90, pend: 10 },
-  { conf: 70, pend: 30 },
-  { conf: 50, pend: 40 },
-];
-const CHART_LABELS = ['L 10', 'M 11', 'X 12', 'J 13', 'V 14', 'S 15', 'D 16'];
+const vivas = (rs: Reservation[]) => rs.filter(r => r.status !== 'cancelled');
+const comensales = (rs: Reservation[]) => rs.reduce((n, r) => n + r.guests, 0);
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<DashStats | null>(null);
-  const [todayRes, setTodayRes] = useState<Reservation[]>([]);
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setError(null);
-    const today = new Date().toISOString().split('T')[0];
+    const fechas = Array.from({ length: DIAS }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      return d;
+    });
     Promise.all([
-      reservationsApi.listAll({ date: today, limit: 50 }),
-      reservationsApi.listAll({ status: 'pending', limit: 100 }),
-      tablesApi.list(),
+      Promise.all(fechas.map(d => reservationsApi.listAll({ date: isoLocal(d), limit: 100 }))),
+      reservationsApi.listAll({ status: 'pending', limit: 1 }),
+      tablesApi.list({ includeInactive: true }),
       reviewsApi.list({ limit: 1 }),
-    ]).then(([todayData, pendingData, tablesData, reviewData]) => {
-      setStats({
-        todayCount:   todayData.reservations.length,
-        pendingCount: pendingData.reservations.length,
-        totalTables:  tablesData.total ?? tablesData.tables.length,
-        activeTables: tablesData.tables.filter((t: { is_active: boolean }) => t.is_active).length,
-        avgRating:    reviewData.average_rating !== null ? Number(reviewData.average_rating) : null,
+    ]).then(([porDia, pendientes, mesas, resenas]) => {
+      setPanel({
+        hoy: vivas(porDia[0].reservations).sort((a, b) => a.time.localeCompare(b.time)),
+        semana: porDia.map((r, i) => ({
+          iso: isoLocal(fechas[i]),
+          etiqueta: i === 0 ? 'Hoy' : fechas[i].toLocaleDateString('es-ES', { weekday: 'short' }),
+          numero: fechas[i].getDate(),
+          comensales: comensales(vivas(r.reservations)),
+          reservas: vivas(r.reservations).length,
+        })),
+        pendientes: pendientes.total,
+        mesas: { activas: mesas.tables.filter(t => t.is_active).length, total: mesas.tables.length },
+        nota: resenas.average_rating !== null ? Number(resenas.average_rating) : null,
+        resenas: resenas.total,
       });
-      setTodayRes(todayData.reservations.slice(0, 3));
     }).catch((err) => setError(describeApiError(err)));
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  const totalTables  = stats?.totalTables  ?? 10;
-  const activeTables = stats?.activeTables ?? 7;
-  const occupation   = Math.round((activeTables / Math.max(totalTables, 1)) * 100);
-  const circumference = 283;
-  const dashOffset    = circumference - (circumference * occupation) / 100;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!panel) return <p role="status" className="py-20 text-center font-bold">Cargando el día...</p>;
+
+  const max = Math.max(1, ...panel.semana.map(d => d.comensales));
 
   return (
-    <div>
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-[18px]">
-        {error ? (
-          <div className="col-span-2 lg:col-span-4 bg-white border border-[#C4D5CA] rounded-[4px]">
-            <ErrorState message={error} onRetry={load} />
-          </div>
-        ) : !stats
-          ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white border border-[#C4D5CA] rounded-[4px] p-[18px_20px] h-[100px] animate-pulse" />
-            ))
-          : [
-              { label: 'Reservas hoy', value: stats.todayCount,  delta: '↑ más que ayer',          up: true,  amber: false },
-              { label: 'Pendientes',   value: stats.pendingCount, delta: 'Requieren confirmación',   up: false, amber: true  },
-              { label: 'Ocupación',    value: `${occupation}%`,   delta: '↑ 8% vs. semana anterior', up: true,  amber: false },
-              { label: 'Rating medio', value: stats.avgRating !== null ? stats.avgRating.toFixed(1) : '—', delta: 'Basado en reseñas', up: false, amber: true },
-            ].map(({ label, value, delta, up, amber }) => (
-              <div key={label} className="bg-white border border-[#C4D5CA] rounded-[4px] p-[18px_20px]">
-                <div className="text-[10px] font-bold text-[#5A6B60] uppercase tracking-[0.8px] mb-[10px]">{label}</div>
-                <div
-                  className="font-heading font-bold text-[30px] leading-none mb-[7px]"
-                  style={{ color: amber ? '#B07010' : '#172E22' }}
-                >
-                  {value}
-                </div>
-                <div className={`text-[12px] ${up ? 'text-[#1A8A50]' : 'text-[#5A6B60]'}`}>{delta}</div>
-              </div>
-            ))
-        }
-      </div>
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      {/* Cifras del día */}
+      {[
+        { label: 'Reservas hoy', valor: panel.hoy.length, nota: `${comensales(panel.hoy)} comensales`, clase: 'bg-tomate text-white', href: undefined },
+        { label: 'Pendientes', valor: panel.pendientes, nota: 'por confirmar', clase: panel.pendientes ? 'bg-[#FFE08A]' : 'bg-white', href: '/admin/reservations?status=pending' },
+        { label: 'Mesas activas', valor: panel.mesas.activas, nota: `de ${panel.mesas.total}`, clase: 'bg-white', href: '/admin/tables' },
+        { label: 'Valoración media', valor: panel.nota !== null ? panel.nota.toFixed(1).replace('.', ',') : '—', nota: `en ${panel.resenas} ${panel.resenas === 1 ? 'reseña' : 'reseñas'}`, clase: 'bg-white', href: '/admin/reviews' },
+      ].map(({ label, valor, nota, clase, href }) => {
+        const contenido = (
+          <>
+            <span className="block font-bold">{label}</span>
+            <span className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="cartel text-[60px] sm:text-[72px] tabular-nums">{valor}</span>
+              <span>{nota}</span>
+            </span>
+          </>
+        );
+        const c = `block min-w-0 rounded-ficha p-5 sm:p-6 ${clase}`;
+        return href
+          ? <Link key={label} href={href} className={`${c} transition-shadow hover:shadow-[inset_0_0_0_3px_#0B2219]`}>{contenido}</Link>
+          : <div key={label} className={c}>{contenido}</div>;
+      })}
 
-      {/* Charts grid — se omite si falló la carga: mostrar el anillo de ocupación
-          con los valores por defecto sería engañoso junto al ErrorState de arriba. */}
-      {!error && <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-[14px]">
-        {/* Bar chart */}
-        <div className="bg-white border border-[#C4D5CA] rounded-[4px] p-5">
-          <div className="flex justify-between items-center mb-4">
-            <div className="text-[11px] font-bold text-[#172E22] uppercase tracking-[1px]">Reservas últimas 2 semanas</div>
-            <Link href="/admin/reservations" className="text-[12px] font-bold text-[#172E22] hover:underline">Ver todas →</Link>
-          </div>
-          <div className="h-[150px] flex items-end gap-[9px] pb-2 border-b border-[#E2ECE6] mb-2">
-            {CHART_DATA.map((d, i) => (
-              <div key={i} className="flex-1 flex gap-0.5 items-end h-full">
-                <div className="flex-1 rounded-[2px_2px_0_0] bg-[#172E22] min-h-[4px]" style={{ height: `${d.conf}%` }} />
-                <div className="flex-1 rounded-[2px_2px_0_0] bg-[#C8DC2E] opacity-65 min-h-[4px]" style={{ height: `${d.pend}%` }} />
-              </div>
-            ))}
-          </div>
-          <div className="flex gap-[9px] mb-[9px]">
-            {CHART_LABELS.map(d => (
-              <div key={d} className="flex-1 text-[10px] text-[#5A6B60] text-center">{d}</div>
-            ))}
-          </div>
-          <div className="flex gap-[14px]">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#5A6B60]">
-              <div className="w-[7px] h-[7px] rounded-[2px] bg-[#172E22]" /> Confirmadas
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-[#5A6B60]">
-              <div className="w-[7px] h-[7px] rounded-[2px] bg-[#C8DC2E] opacity-65" /> Pendientes
-            </div>
-          </div>
+      {/* Próximos siete días */}
+      <section className="col-span-2 min-w-0 rounded-ficha bg-white p-5 sm:p-6">
+        <h2 className="cartel text-[34px]">Comensales, próximos 7 días</h2>
+        <ol className="mt-8 grid h-[240px] grid-cols-7 gap-2 sm:gap-4">
+          {panel.semana.map((d, i) => (
+            <li key={d.iso} className="group relative flex h-full flex-col justify-end text-center">
+              <span className="mb-1.5 font-bold tabular-nums">{d.comensales}</span>
+              <span
+                className={`mx-auto block w-full max-w-[44px] rounded-t-[4px] ${i === 0 ? 'bg-tomate' : 'bg-botella'}`}
+                style={{ height: `${(d.comensales / max) * 66}%`, minHeight: 3 }}
+              />
+              <span className={`border-t-2 border-linea pt-2 text-[15px] ${i === 0 ? 'font-bold' : ''}`}><span className="block leading-tight">{d.etiqueta}</span><span className="block leading-tight">{d.numero}</span></span>
+              <span role="tooltip" className="pointer-events-none absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-tinta px-3 py-1 text-[14px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+                {d.reservas} {d.reservas === 1 ? 'reserva' : 'reservas'}
+              </span>
+              <span className="sr-only">, {d.reservas} reservas</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* El servicio de hoy */}
+      <section className="col-span-2 min-w-0 rounded-ficha bg-white p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="cartel text-[34px]">El servicio de hoy</h2>
+          <Link href="/admin/reservations" className="enlace">Ver todas</Link>
         </div>
-
-        {/* Right column */}
-        <div className="flex flex-col gap-[14px]">
-          {/* Occupation ring */}
-          <div className="bg-white border border-[#C4D5CA] rounded-[4px] p-5">
-            <div className="text-[11px] font-bold text-[#172E22] uppercase tracking-[1px] mb-3">Ocupación actual</div>
-            <div className="flex flex-col items-center py-2">
-              <div className="relative w-[108px] h-[108px] mb-[14px]">
-                <svg width="108" height="108" viewBox="0 0 120 120" className="-rotate-90">
-                  <circle cx="60" cy="60" r="45" fill="none" stroke="#E2ECE6" strokeWidth="9" />
-                  <circle
-                    cx="60" cy="60" r="45" fill="none"
-                    stroke="#172E22" strokeWidth="9" strokeLinecap="round"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={dashOffset}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="font-heading font-bold text-[20px] text-[#172E22]">{occupation}%</div>
-                  <div className="text-[9px] font-bold text-[#5A6B60] uppercase tracking-[0.5px]">mesas</div>
-                </div>
-              </div>
-              <div className="flex gap-5 text-[12px]">
-                <div className="text-center">
-                  <div className="font-bold text-[#172E22] text-[18px]">{activeTables}</div>
-                  <div className="text-[#5A6B60]">Ocupadas</div>
-                </div>
-                <div className="text-center">
-                  <div className="font-bold text-[#1A8A50] text-[18px]">{totalTables - activeTables}</div>
-                  <div className="text-[#5A6B60]">Libres</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Próximas hoy */}
-          <div className="bg-white border border-[#C4D5CA] rounded-[4px] p-5">
-            <div className="flex justify-between items-center mb-3">
-              <div className="text-[11px] font-bold text-[#172E22] uppercase tracking-[1px]">Próximas hoy</div>
-              <Link href="/admin/reservations" className="text-[12px] font-bold text-[#172E22] hover:underline">Ver todas</Link>
-            </div>
-            <div className="flex flex-col gap-[7px]">
-              {todayRes.length === 0 ? (
-                <p className="text-[#5A6B60] text-[12px] text-center py-2">Sin reservas hoy</p>
-              ) : todayRes.map(r => (
-                <div key={r.id} className="flex items-center gap-[9px] bg-[#F0F4F0] rounded-[3px] p-[9px_10px]">
-                  <div className="bg-[#172E22] text-white text-[10px] font-bold px-2 py-1 rounded-[2px] whitespace-nowrap tracking-[0.3px]">
-                    {String(r.time ?? '').slice(0, 5)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-semibold text-[#172E22] truncate">{r.user_name ?? `#${r.id}`}</div>
-                    <div className="text-[11px] text-[#5A6B60]">Mesa {r.table_id} · {r.guests} pers.</div>
-                  </div>
-                  <span className={`text-[10px] font-bold px-[9px] py-[3px] rounded-[2px] uppercase tracking-[0.5px] ${
-                    r.status === 'confirmed' ? 'bg-[rgba(13,146,84,0.1)] text-[#065F3A]'
-                    : r.status === 'cancelled' ? 'bg-[rgba(220,38,38,0.1)] text-[#991B1B]'
-                    : 'bg-[rgba(217,119,6,0.12)] text-[#92400E]'
-                  }`}>
-                    {r.status === 'confirmed' ? '✓' : r.status === 'cancelled' ? '✕' : 'Pend.'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>}
+        {panel.hoy.length === 0 ? (
+          <p className="py-12 text-center">Sin reservas para hoy.</p>
+        ) : (
+          <ul className="max-h-[270px] divide-y-2 divide-[#EEF2F0] overflow-y-auto">
+            {panel.hoy.map(r => (
+              <li key={r.id} className="flex items-center gap-4 py-3">
+                <span className="cartel w-[74px] shrink-0 text-[30px] tabular-nums">{horaCorta(r.time)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{r.user_name ?? `Reserva #${r.id}`}</span>
+                  <span className="block text-[15px] text-tinta-suave">Mesa {r.table_number ?? r.table_id}, {r.guests} pers.</span>
+                </span>
+                <StatusBadge status={r.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

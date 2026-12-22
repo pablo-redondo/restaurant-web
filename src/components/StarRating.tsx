@@ -1,34 +1,34 @@
 interface Props {
   value: number;
   max?: number;
+  /** Sin onChange es solo lectura y no crea botones. */
   onChange?: (v: number) => void;
   size?: 'sm' | 'md' | 'lg';
-  onDark?: boolean;
 }
 
-export default function StarRating({ value, max = 5, onChange, size = 'md', onDark = false }: Props) {
-  const px = { sm: '14px', md: '18px', lg: '28px' };
-  const filled = onDark ? '#C8DC2E' : '#B07010';
-  const empty  = onDark ? '#4A6A58'  : '#C4D5CA';
+const TALLA = { sm: 'text-[17px]', md: 'text-[22px]', lg: 'text-[44px]' };
+
+export default function StarRating({ value, max = 5, onChange, size = 'md' }: Props) {
+  const estrellas = Array.from({ length: max }, (_, i) => i + 1);
+
+  if (!onChange) {
+    return (
+      <span className={`inline-flex gap-0.5 leading-none ${TALLA[size]}`} role="img" aria-label={`${value} de ${max} estrellas`}>
+        {estrellas.map(n => <span key={n} aria-hidden="true" className={n <= value ? 'text-tomate' : 'text-linea'}>★</span>)}
+      </span>
+    );
+  }
 
   return (
-    <span className="inline-flex gap-0.5">
-      {Array.from({ length: max }, (_, i) => (
+    <span className={`-ml-1 inline-flex leading-none ${TALLA[size]}`}>
+      {estrellas.map(n => (
         <button
-          key={i}
+          key={n}
           type="button"
-          onClick={() => onChange?.(i + 1)}
-          style={{
-            fontSize: px[size],
-            color: i < value ? filled : empty,
-            lineHeight: 1,
-            cursor: onChange ? 'pointer' : 'default',
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            transition: 'color 0.15s',
-          }}
-          aria-label={`${i + 1} estrellas`}
+          onClick={() => onChange(n)}
+          aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}
+          aria-pressed={n === value}
+          className={`min-h-[48px] px-1 transition-transform hover:scale-110 ${n <= value ? 'text-tomate' : 'text-[#B7C4BD]'}`}
         >
           ★
         </button>

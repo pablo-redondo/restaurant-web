@@ -7,8 +7,8 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 ```
 ┌─────────────────────┐        HTTPS / REST + JWT        ┌──────────────────────┐
 │   restaurant-web      │ ───────────────────────────────▶ │   restaurant-api       │
-│   Next.js 14 (App)    │ ◀─────────────────────────────── │   Express + PostgreSQL │
-│   Vercel               │           JSON                    │   Fly.io                │
+│   Next.js 16 (App)    │ ◀─────────────────────────────── │   Express + PostgreSQL │
+│   Cloudflare Workers   │           JSON                    │   Fly.io                │
 └─────────────────────┘                                    └──────────────────────┘
 ```
 
@@ -25,11 +25,6 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 
 ## 📸 Capturas
 
-<!--
-  TODO: sustituir por capturas reales antes de compartir el repo como parte del portfolio.
-  Sugerencia de tamaño: 1280×800, formato WebP/PNG, guardadas en docs/screenshots/.
--->
-
 | Home | Carta |
 |---|---|
 | ![Home](docs/screenshots/home.png) | ![Carta](docs/screenshots/carta.png) |
@@ -41,7 +36,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 ## ✨ Features
 
 **Público**
-- Home, Carta, Nosotros y Contacto con contenido editorial y animaciones de scroll.
+- Home, Carta, Nosotros y Contacto con ilustraciones propias y animaciones ligadas al scroll.
 - Flujo de reserva en 3 pasos (fecha/hora → mesa disponible → confirmación), con comprobación de disponibilidad en tiempo real contra la API.
 - Registro / inicio de sesión con JWT persistido en `localStorage`.
 - "Mis reservas": listado, filtro por estado, detalle, cancelación.
@@ -56,11 +51,11 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 
 ## 🛠 Stack
 
-- **[Next.js 14](https://nextjs.org/)** (App Router) + **React 18** + **TypeScript**
-- **Tailwind CSS** para estilos
+- **[Next.js 16](https://nextjs.org/)** (App Router) + **React 19** + **TypeScript**
+- **Tailwind CSS** para estilos, con un sistema visual propio (ver [Diseño](#diseño))
 - **JWT** guardado en `localStorage`, adjuntado como `Authorization: Bearer` en cada petición a la API
 - Consumo de API vía `fetch` con un cliente propio (`src/lib/api.ts`), sin librerías de data-fetching de terceros
-- Desplegado en **Vercel**; la API en **Fly.io**
+- Desplegado en **Cloudflare Workers**; la API en **Fly.io**
 
 El backend (**[restaurant-api](https://github.com/pablo-redondo/restaurant-api)**) está construido con Node.js, Express, TypeScript, PostgreSQL, autenticación JWT, validación con `express-validator`, rate limiting y documentación Swagger — con su propia suite de tests.
 
@@ -122,9 +117,19 @@ src/
 └── types/                # Tipos compartidos (User, Reservation, Table, Review...)
 ```
 
+## Diseño
+
+El concepto es **la mesa vista desde arriba**, con la energía de los carteles del Madrid de 1987: campos planos de color, un rótulo enorme y bodegón recortado.
+
+- **Color** (`tailwind.config.ts`): tomate, rosa, botella, manzana y tinta. El verde sale del terciopelo de la sala y de la manzana que hay en cada mesa, que es el icono de la casa.
+- **Tipografía**: solo Archivo, usando su eje de ancho (62–125 %) como jerarquía.
+- **Ilustración** (`src/components/mesa/`): platos, cubiertos y mesas son SVG propios en código. `MesaVista` dibuja una mesa con N sillas y se reutiliza en la portada, el plano de reservas, «Mis reservas» y el panel.
+- **Movimiento**: animaciones CSS ligadas al scroll como mejora progresiva; todo respeta `prefers-reduced-motion`.
+- La carta (`src/lib/carta.ts`) y el horario (`src/lib/horario.ts`) son datos con una única fuente.
+
 ## ☁️ Despliegue
 
-- **Frontend**: Vercel, despliegue automático desde `main`. La variable `NEXT_PUBLIC_API_URL` se define en la configuración del proyecto en Vercel (ver `vercel.json`) apuntando a la API en Fly.io.
+- **Frontend**: Cloudflare Workers, despliegue automático desde `main` (`npm run build` + `npx wrangler deploy`, que adapta Next con OpenNext). `NEXT_PUBLIC_API_URL` es opcional: fuera de localhost, `src/lib/apiUrl.ts` usa la API de Fly.io.
 - **Backend**: Fly.io, despliegue desde [restaurant-api](https://github.com/pablo-redondo/restaurant-api). Un workflow de GitHub Actions (`.github/workflows/keepalive.yml`) hace ping periódico a `/health` para mitigar el cold start de la máquina.
 
 ## 📄 Licencia

@@ -4,37 +4,21 @@ import Link from 'next/link';
 
 interface Props {
   label?: string;
-  variant?: 'light' | 'dark';
   href?: string;
   onClick?: () => void;
   className?: string;
 }
 
-export default function BackButton({
-  label = 'Volver',
-  variant = 'light',
-  href,
-  onClick,
-  className = '',
-}: Props) {
-  const base =
-    'inline-flex items-center px-4 py-[7px] rounded-full border text-[11.5px] font-semibold uppercase tracking-[1px] transition-all';
-  const styles =
-    variant === 'dark'
-      ? 'border-white/15 text-[#8AB5A0] hover:text-white hover:border-white/30 hover:bg-white/5'
-      : 'border-[#C4D5CA] text-[#5A6B60] hover:text-[#172E22] hover:border-[#A8C0B0] hover:bg-[#E8EDE8]';
-
-  if (href) {
-    return (
-      <Link href={href} className={`${base} ${styles} ${className}`}>
-        {label}
-      </Link>
-    );
-  }
-
-  return (
-    <button type="button" onClick={onClick} className={`${base} ${styles} ${className}`}>
+export default function BackButton({ label = 'Volver', href, onClick, className = '' }: Props) {
+  const contenido = (
+    <>
+      <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8H2m6-6L2 8l6 6" /></svg>
       {label}
-    </button>
+    </>
   );
+  const clase = `inline-flex min-h-[44px] items-center gap-2.5 font-bold hover:underline underline-offset-4 decoration-2 ${className}`;
+
+  return href
+    ? <Link href={href} className={clase}>{contenido}</Link>
+    : <button type="button" onClick={onClick} className={clase}>{contenido}</button>;
 }

@@ -1,26 +1,16 @@
-import type { CSSProperties } from 'react';
-
 type Status = 'pending' | 'confirmed' | 'cancelled';
 
-const styles: Record<Status, CSSProperties> = {
-  pending:   { background: 'rgba(217,119,6,0.12)',  color: '#92400E' },
-  confirmed: { background: 'rgba(13,146,84,0.10)',  color: '#065F3A' },
-  cancelled: { background: 'rgba(220,38,38,0.10)',  color: '#991B1B' },
-};
-
-const labels: Record<Status, string> = {
-  pending:   'Pendiente',
-  confirmed: 'Confirmada',
-  cancelled: 'Cancelada',
+const ESTADOS: Record<Status, { label: string; icono: string; clase: string }> = {
+  pending:   { label: 'Pendiente',  icono: '…', clase: 'bg-[#FFE08A] text-[#4A3300]' },
+  confirmed: { label: 'Confirmada', icono: '✓', clase: 'bg-manzana text-tinta' },
+  cancelled: { label: 'Cancelada',  icono: '×', clase: 'bg-[#E6EBE8] text-tinta-suave' },
 };
 
 export default function StatusBadge({ status }: { status: Status }) {
+  const { label, icono, clase } = ESTADOS[status];
   return (
-    <span
-      className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold font-body"
-      style={styles[status]}
-    >
-      {labels[status]}
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[14px] font-bold ${clase}`}>
+      <span aria-hidden="true">{icono}</span>{label}
     </span>
   );
 }

@@ -2,115 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --accent: #C8DC2E;
-  --dark:   #172E22;
-  --bg:     #F0F4F0;
-  --bg2:    #E2ECE6;
-  --muted:  #5A6B60;
-  --border: #C4D5CA;
-  --ok:     #1A8A50;
-  --warn:   #D97706;
-  --err:    #DC2626;
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+
+  body {
+    @apply bg-white text-tinta font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  ::selection { @apply bg-manzana text-tinta; }
+
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+  button { -webkit-tap-highlight-color: transparent; }
 }
 
-body {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
-  background: var(--bg);
-  color: #1a1a1a;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer components {
+  /* Voz de cartel: Archivo negra y estrecha. El ancho es la herramienta de
+     jerarquía; no hay segunda familia. */
+  .cartel {
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.9;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .cartel-xl { font-size: clamp(64px, 13.5vw, 212px); line-height: 0.82; }
+  .cartel-lg { font-size: clamp(52px, 8.6vw, 132px); line-height: 0.86; }
+  .cartel-md { font-size: clamp(40px, 5.4vw, 80px); }
+  .cartel-sm { font-size: clamp(28px, 3vw, 42px); line-height: 0.96; }
+
+  /* Voz ancha, para rótulos pequeños y datos */
+  .rotulo { font-weight: 700; font-stretch: 112%; font-size: 14px; line-height: 1.3; }
+
+  .margen { @apply px-5 sm:px-8 lg:px-12; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 text-center;
+    min-height: 52px;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.1;
+    transition: background-color .2s, color .2s, font-stretch .35s cubic-bezier(.2, .9, .3, 1), border-color .2s;
+  }
+  .btn:hover:not(:disabled) { font-stretch: 116%; }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn-tinta   { @apply bg-tinta text-white; }
+  .btn-tomate  { @apply bg-tomate text-white hover:bg-tomate-hondo; }
+  .btn-manzana { @apply bg-manzana text-tinta; }
+  .btn-blanco  { @apply bg-white text-tinta; }
+  .btn-linea   { border: 2px solid currentColor; }
+  .btn-sm      { min-height: 44px; font-size: 15px; @apply px-5; }
+
+  .enlace {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .enlace:hover { text-decoration-thickness: 4px; }
+
+  .campo-label { @apply block mb-2; font-weight: 700; font-size: 15px; }
+  .campo {
+    @apply w-full rounded-campo border-2 border-linea bg-white px-4 text-tinta;
+    min-height: 54px;
+    font-size: 17px;
+    transition: border-color .2s;
+  }
+  textarea.campo { @apply py-3; }
+  .campo::placeholder { color: #7A8A82; }
+  .campo:hover { border-color: #A9B8B0; }
+  .campo:focus { outline: none; @apply border-tinta; }
+
+  .aviso-error { @apply rounded-campo px-4 py-3; background: #FFE4E0; color: #8C170B; font-weight: 600; font-size: 15px; }
+
+  /* Comanda: papel de ticket con el corte dentado arriba y abajo */
+  .comanda {
+    --d: 9px;
+    background: #fff;
+    color: theme('colors.tinta.DEFAULT');
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--d)) 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--d)) 51% repeat-x;
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--d)) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--d)) 51% repeat-x;
+  }
 }
 
-::selection { background: #C8DC2E; color: #172E22; }
+/* ── Movimiento ─────────────────────────────────────────────── */
+@keyframes subir   { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes servir  { from { transform: translateX(70vw) rotate(150deg); } to { transform: none; } }
+@keyframes retirar { from { transform: none; } to { transform: translateX(-90vw) rotate(-150deg); } }
+@keyframes caer    { from { transform: translateY(-120vh) rotate(-16deg); } to { transform: none; } }
+@keyframes sentar  { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes girar   { to { transform: rotate(360deg); } }
+@keyframes imprimir { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-/* Cursor personalizado */
-@media (pointer: fine) {
-  body.has-custom-cursor,
-  body.has-custom-cursor * { cursor: none !important; }
-}
+.anim-subir    { animation: subir .9s cubic-bezier(.16, 1, .3, 1) both; }
+.anim-servir   { animation: servir 1.05s cubic-bezier(.16, 1, .3, 1) both; }
+.anim-retirar  { animation: retirar .7s cubic-bezier(.6, 0, .9, .4) both; }
+.anim-caer     { animation: caer 1s cubic-bezier(.16, 1, .3, 1) both; }
+.anim-sentar   { animation: sentar .45s cubic-bezier(.2, 1.5, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+.anim-girar    { animation: girar 40s linear infinite; }
+.anim-aparecer { animation: aparecer .5s cubic-bezier(.16, 1, .3, 1) both; }
 
-/* ── Keyframes ─────────────────────────────────────────────── */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.96); }
-  to   { opacity: 1; transform: scale(1); }
-}
-@keyframes textReveal {
-  from { clip-path: inset(0 0 100% 0); transform: translateY(18px); }
-  to   { clip-path: inset(0 0 0% 0);   transform: translateY(0); }
-}
-@keyframes marqueeScroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-/* Brillo que cruza el botón de izquierda a derecha */
-@keyframes shimmerSweep {
-  from { transform: translateX(-100%) skewX(-12deg); }
-  to   { transform: translateX(220%)  skewX(-12deg); }
-}
+/* Animación ligada al scroll en CSS puro: donde no hay soporte (o se pide menos
+   movimiento) el contenido está simplemente en su sitio, siempre visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rodar { from { transform: rotate(-70deg); } to { transform: rotate(70deg); } }
+    @keyframes entrar { from { transform: translateY(70px); } to { transform: none; } }
+    @keyframes abrir  { from { clip-path: circle(24% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
 
-/* ── Clases de animación ─────────────────────────────────── */
-.anim-fade-up     { animation: fadeUp     0.7s  cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-fade-in     { animation: fadeIn     0.7s  ease-out both; }
-.anim-scale-in    { animation: scaleIn    0.6s  cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-text-reveal { animation: textReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; display: block; }
-
-/* Shimmer CTA — sólido en reposo, brillo al hover */
-.btn-cta-shimmer {
-  background: #172E22;
-  position: relative;
-  overflow: hidden;
-}
-.btn-cta-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 25%,
-    rgba(255,255,255,0.18) 50%,
-    transparent 75%
-  );
-  transform: translateX(-100%) skewX(-12deg);
-  pointer-events: none;
-}
-.btn-cta-shimmer:hover::after {
-  animation: shimmerSweep 0.85s ease-in-out infinite;
+    .scroll-rodar  { animation: rodar linear both; animation-timeline: view(); }
+    .scroll-entrar { animation: entrar linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .scroll-abrir  { animation: abrir linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
+  }
 }
 
-/* Variante lima del shimmer, para CTAs sobre fondos oscuros (navbar) */
-.btn-cta-shimmer-lime {
-  background: #C8DC2E;
-  position: relative;
-  overflow: hidden;
-}
-.btn-cta-shimmer-lime::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 25%,
-    rgba(23,46,34,0.15) 50%,
-    transparent 75%
-  );
-  transform: translateX(-100%) skewX(-12deg);
-  pointer-events: none;
-}
-.btn-cta-shimmer-lime:hover::after {
-  animation: shimmerSweep 0.85s ease-in-out infinite;
-}
-
-/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
-    animation-duration:  0.01ms !important;
-    animation-delay:     0ms    !important;
-    transition-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }

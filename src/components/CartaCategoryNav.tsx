@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 
 type Category = { id: string; title: string };
 
+/** Índice de la carta: flota abajo, al alcance del pulgar. */
 export default function CartaCategoryNav({ categories }: { categories: Category[] }) {
-  const [active, setActive] = useState(categories[0]?.id);
+  const [active, setActive] = useState<string | undefined>(categories[0]?.id);
 
   useEffect(() => {
     const onScroll = () => {
       let current = categories[0]?.id;
       for (const c of categories) {
         const el = document.getElementById(c.id);
-        if (el && el.getBoundingClientRect().top - 150 <= 0) current = c.id;
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = c.id;
       }
       setActive(current);
     };
@@ -22,36 +23,22 @@ export default function CartaCategoryNav({ categories }: { categories: Category[
   }, [categories]);
 
   return (
-    <nav
-      className="sticky top-[58px] z-40 border-b border-[#C4D5CA]"
-      style={{ background: 'rgba(240,244,240,0.97)', backdropFilter: 'blur(14px)' }}
-    >
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-[52px] overflow-x-auto">
-        <ul className="flex gap-2 min-w-max justify-center">
-          {categories.map((c, idx) => {
-            const isActive = active === c.id;
-            return (
-              <li key={c.id}>
-                <a
-                  href={`#${c.id}`}
-                  className={`flex items-center gap-[9px] px-[14px] py-[18px] border-b-2 text-[14px] transition-colors duration-200 ${
-                    isActive ? 'border-[#C8DC2E] text-[#172E22] font-bold' : 'border-transparent text-[#5A6B60] font-semibold hover:text-[#172E22]'
-                  }`}
-                >
-                  <span
-                    className={`flex items-center justify-center w-[21px] h-[21px] rounded-full text-[11px] font-bold transition-colors duration-200 ${
-                      isActive ? 'bg-[#C8DC2E] text-[#172E22]' : 'bg-[#E2ECE6] text-[#172E22]'
-                    }`}
-                  >
-                    {idx + 1}
-                  </span>
-                  {c.title}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+    <nav aria-label="Secciones de la carta" className="pointer-events-none sticky bottom-3 z-40 -mt-[72px] flex justify-center px-3 pb-3 sm:bottom-5">
+      <ul className="pointer-events-auto flex rounded-full bg-tinta p-1.5 text-white shadow-[0_0_0_2px_rgba(255,255,255,.16),0_12px_30px_-6px_rgba(11,34,25,.5)]">
+        {categories.map(c => (
+          <li key={c.id}>
+            <a
+              href={`#${c.id}`}
+              aria-current={active === c.id ? 'true' : undefined}
+              className={`flex h-11 items-center rounded-full px-3 text-[15px] font-bold transition-colors sm:px-6 sm:text-[16px] ${
+                active === c.id ? 'bg-white text-tinta' : 'hover:bg-white/15'
+              }`}
+            >
+              {c.title}
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

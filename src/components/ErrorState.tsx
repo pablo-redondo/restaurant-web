@@ -11,15 +11,9 @@ interface Props {
  */
 export default function ErrorState({ message, onRetry, className = '' }: Props) {
   return (
-    <div className={`text-center py-10 px-4 ${className}`}>
-      <p className="text-[#991B1B] text-sm mb-4">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="px-5 py-2 rounded-btn border border-[#C4D5CA] text-[#5A6B60] text-sm font-medium hover:border-[#172E22] hover:text-[#172E22] transition-colors"
-      >
-        Reintentar
-      </button>
+    <div role="alert" className={`rounded-ficha bg-[#FFE4E0] px-6 py-10 text-center text-[#8C170B] ${className}`}>
+      <p className="mx-auto mb-5 max-w-[36em] font-semibold">{message}</p>
+      <button type="button" onClick={onRetry} className="btn btn-linea btn-sm">Reintentar</button>
     </div>
   );
 }
