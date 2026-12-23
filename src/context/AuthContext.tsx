@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authApi } from '@/lib/api';
+import { authApi, ApiRequestError } from '@/lib/api';
 import type { User } from '@/types';
 
 interface AuthContextValue {
@@ -26,7 +26,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setToken(stored);
       authApi.me()
         .then(({ user }) => setUser(user))
-        .catch(() => { localStorage.removeItem('token'); })
+        .catch((err) => {
+          // Solo si la sesión ya no vale o la cuenta no existe. Con un 429, un 5xx
+          // o sin conexión el token sigue sirviendo al recargar.
+          if (err instanceof ApiRequestError && (err.status === 401 || err.status === 404)) {
+            localStorage.removeItem('token');
+            setToken(null);
+          }
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
