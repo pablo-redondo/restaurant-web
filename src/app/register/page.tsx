@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import AuthShell from '@/components/AuthShell';
+import CampoContrasena from '@/components/CampoContrasena';
 import AvisoDemo from '@/components/AvisoDemo';
 
 export default function RegisterPage() {
@@ -49,12 +50,17 @@ export default function RegisterPage() {
         ].map(({ id, label, type, value, set, placeholder, min, auto, ayuda }) => (
           <div key={id}>
             <label htmlFor={id} className="campo-label">{label}</label>
-            <input
-              id={id} type={type} required value={value} minLength={min} autoComplete={auto}
-              aria-describedby={ayuda ? `${id}-ayuda` : undefined}
-              onChange={(e) => set(e.target.value)}
-              className="campo" placeholder={placeholder}
-            />
+            {type === 'password' ? (
+              <CampoContrasena
+                id={id} required value={value} minLength={min} autoComplete={auto}
+                aria-describedby={ayuda ? `${id}-ayuda` : undefined} onChange={(e) => set(e.target.value)}
+              />
+            ) : (
+              <input
+                id={id} type={type} required value={value} autoComplete={auto}
+                onChange={(e) => set(e.target.value)} className="campo" placeholder={placeholder}
+              />
+            )}
             {ayuda && <p id={`${id}-ayuda`} className="mt-1.5 text-[15px] text-tenue">{ayuda}</p>}
           </div>
         ))}

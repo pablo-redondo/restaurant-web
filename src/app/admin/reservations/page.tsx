@@ -21,6 +21,19 @@ const TABS = [
 
 const LIMIT = 10;
 
+function Acciones({ r, onCambiar }: { r: Reservation; onCambiar: (id: number, status: string) => void }) {
+  if (r.status === 'cancelled') return null;
+  return (
+    <div className="flex justify-end gap-2">
+      {r.status === 'pending' && (
+        <button onClick={() => onCambiar(r.id, 'confirmed')} aria-label={`Confirmar la reserva ${r.id}`} className="btn btn-bosque btn-sm flex-1 xl:flex-none">Confirmar</button>
+      )}
+      <button onClick={() => onCambiar(r.id, 'cancelled')} aria-label={`Cancelar la reserva ${r.id}`} className="btn btn-linea btn-sm flex-1 xl:flex-none !text-err">Cancelar</button>
+    </div>
+  );
+}
+
+
 export default function AdminReservationsPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading,      setLoading]      = useState(true);
@@ -104,13 +117,33 @@ export default function AdminReservationsPage() {
 
       <div className="overflow-hidden tarjeta">
         {loading ? (
-          <p role="status" className="p-14 text-center font-bold">Cargando...</p>
+          <div role="status" className="space-y-3 p-5"><span className="sr-only">Cargando...</span>{[0, 1, 2, 3, 4].map(i => <div key={i} className="esqueleto h-[64px]" />)}</div>
         ) : error ? (
           <ErrorState message={error} onRetry={load} className="!rounded-none" />
         ) : filtered.length === 0 ? (
           <p className="p-14 text-center">No hay reservas.</p>
         ) : (
-          <div className="relative overflow-x-auto">
+          <>
+          {/* Por debajo de 1280 px la tabla no cabe entera: cada reserva pasa a ser una ficha */}
+          <ul className="grid gap-px bg-forest-100 md:grid-cols-2 xl:hidden">
+            {filtered.map(r => (
+              <li key={r.id} className="flex flex-col bg-white p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <p>
+                    <span className="titulo mr-2.5 text-[24px] tabular-nums text-forest">{horaCorta(r.time)}</span>
+                    <span className="text-[15px] text-texto">{formatDate(r.date)}</span>
+                  </p>
+                  <StatusBadge status={r.status} />
+                </div>
+                <p className="mt-2 font-bold">{r.user_name ?? '—'} <span className="font-normal text-tenue">#{r.id}</span></p>
+                <p className="truncate text-[15px] text-tenue">{r.user_email ?? ''}</p>
+                <p className="mt-2 text-[15px]">Mesa {r.table_number ?? r.table_id}, {r.guests} {r.guests === 1 ? 'persona' : 'personas'}</p>
+                {r.notes && <p className="mt-1 text-[15px] text-texto">{r.notes}</p>}
+                <div className="mt-auto pt-4 empty:hidden"><Acciones r={r} onCambiar={updateStatus} /></div>
+              </li>
+            ))}
+          </ul>
+          <div className="relative hidden overflow-x-auto xl:block">
             <table className="w-full min-w-[860px] text-left">
               <thead className="border-b border-forest-200 text-[15px]">
                 <tr>
@@ -135,20 +168,14 @@ export default function AdminReservationsPage() {
                     <td className="px-5 py-3.5 font-bold tabular-nums">{r.guests}</td>
                     <td className="px-5 py-3.5"><StatusBadge status={r.status} /></td>
                     <td className="px-5 py-3.5">
-                      <div className="flex justify-end gap-2">
-                        {r.status === 'pending' && (
-                          <button onClick={() => updateStatus(r.id, 'confirmed')} className="btn btn-bosque btn-sm">Confirmar</button>
-                        )}
-                        {r.status !== 'cancelled' && (
-                          <button onClick={() => updateStatus(r.id, 'cancelled')} className="btn btn-linea btn-sm !text-err">Cancelar</button>
-                        )}
-                      </div>
+                      <Acciones r={r} onCambiar={updateStatus} />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          </>
         )}
         {!loading && !error && (page > 1 || hayMas) && (
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-forest-200 px-5 py-4">

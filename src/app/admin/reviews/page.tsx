@@ -36,7 +36,12 @@ export default function AdminReviewsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading) return <p role="status" className="py-20 text-center font-bold">Cargando reseñas...</p>;
+  if (loading) return (
+    <div role="status" className="space-y-4">
+      <span className="sr-only">Cargando reseñas...</span>
+      {[0, 1, 2, 3].map(i => <div key={i} className="esqueleto h-[132px]" />)}
+    </div>
+  );
   if (error) return <ErrorState message={error} onRetry={load} />;
 
   const incluye = FILTROS.find(f => f.id === filtro)!.incluye;

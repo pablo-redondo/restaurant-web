@@ -13,7 +13,7 @@ jest.mock('@/lib/api', () => ({
   // Se conservan las funciones/clases reales (ApiRequestError, describeApiError)
   // y solo se mockean los objetos de API que hacen peticiones de red.
   ...jest.requireActual('@/lib/api'),
-  tablesApi: { list: jest.fn() },
+  tablesApi: { list: jest.fn(), plano: jest.fn() },
   reservationsApi: { create: jest.fn() },
 }));
 
@@ -27,6 +27,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 const mockedTablesList = tablesApi.list as jest.Mock;
+const mockedPlano = tablesApi.plano as jest.Mock;
 const mockedReservationsCreate = reservationsApi.create as jest.Mock;
 const mockedUseAuth = useAuth as jest.Mock;
 
@@ -64,6 +65,8 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     sessionStorage.clear();
+    window.history.replaceState(null, '', '/reservations');
+    mockedPlano.mockResolvedValue({ tables: [], total: 0 });
   });
 
   it('mantiene "Continuar" deshabilitado hasta elegir fecha y hora', async () => {
@@ -303,5 +306,41 @@ describe('Flujo de reserva — formulario y listado de disponibilidad', () => {
 
     await user.click(screen.getByRole('button', { name: '14:00' }));
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+  });
+
+  it('dibuja también las mesas ocupadas, sin dejar elegirlas', async () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    mockedTablesList.mockResolvedValue({ tables: [ACTIVE_INTERIOR_TABLE], total: 1 });
+    mockedPlano.mockResolvedValue({
+      tables: [ACTIVE_INTERIOR_TABLE, { id: 5, number: 7, capacity: 4, location: 'interior', is_active: true }], total: 2,
+    });
+    const user = userEvent.setup();
+    render(<ReservationsPage />);
+    await goToAvailability(user);
+
+    expect((await screen.findByText('Mesa 7')).closest('button')).toBeDisabled();
+    expect(screen.getByText('Ocupada')).toBeInTheDocument();
+    expect(screen.getByText('Mesa 3').closest('button')).toBeEnabled();
+    expect(screen.getAllByText('Mesa 3')).toHaveLength(1);
+  });
+
+  it('desde la reserva rápida de la portada llega directo a las mesas libres', async () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    mockedTablesList.mockResolvedValue({ tables: [ACTIVE_INTERIOR_TABLE], total: 1 });
+    window.history.replaceState(null, '', '/reservations?date=2026-12-29&time=21:00&guests=4');
+    render(<ReservationsPage />);
+
+    expect(await screen.findByText('Mesa 3')).toBeInTheDocument();
+    expect(mockedTablesList).toHaveBeenCalledTimes(1);
+    expect(mockedTablesList).toHaveBeenCalledWith({ date: '2026-12-29', time: '21:00', guests: 4 });
+  });
+
+  it('si el enlace trae un día cerrado, se queda en el primer paso', () => {
+    mockedUseAuth.mockReturnValue({ user: null, loading: false });
+    window.history.replaceState(null, '', '/reservations?date=2026-12-28&time=21:00&guests=4');
+    render(<ReservationsPage />);
+
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    expect(mockedTablesList).not.toHaveBeenCalled();
   });
 });

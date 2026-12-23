@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { reservationsApi, reviewsApi } from '@/lib/api';
+import { reservationsApi, reviewsApi, describeApiError } from '@/lib/api';
 import { fechaLarga, horaCorta } from '@/lib/fechas';
 import type { Reservation } from '@/types';
 import StatusBadge from '@/components/StatusBadge';
 import StarRating from '@/components/StarRating';
+import DialogoConfirmar from '@/components/DialogoConfirmar';
+import MesaPlano from '@/components/MesaPlano';
 import BackButton from '@/components/BackButton';
 
 export default function ReservationDetailPage() {
@@ -20,6 +22,8 @@ export default function ReservationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [cancelling, setCancelling] = useState(false);
+  const [preguntar, setPreguntar] = useState(false);
+  const [errorCancelar, setErrorCancelar] = useState('');
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -37,12 +41,13 @@ export default function ReservationDetailPage() {
   }, [id, user, authLoading, router]);
 
   const handleCancel = async () => {
-    if (!reservation || !confirm('¿Cancelar esta reserva?')) return;
+    if (!reservation) return;
+    setErrorCancelar('');
     setCancelling(true);
     try {
       const { reservation: updated } = await reservationsApi.update(reservation.id, { status: 'cancelled' });
       setReservation(updated);
-    } catch { alert('Error al cancelar'); }
+    } catch (err) { setErrorCancelar(describeApiError(err)); }
     finally { setCancelling(false); }
   };
 
@@ -61,7 +66,12 @@ export default function ReservationDetailPage() {
   };
 
   if (authLoading || loading) {
-    return <p role="status" className="grid min-h-[calc(100svh-72px)] place-items-center bg-salvia text-texto">Cargando...</p>;
+    return (
+      <div role="status" className="grid min-h-[calc(100svh-72px)] place-content-center justify-items-center gap-6 bg-salvia text-texto">
+        <MesaPlano plazas={4} className="animate-pulse" />
+        <p>Cargando tu reserva...</p>
+      </div>
+    );
   }
   if (error) {
     return (
@@ -80,8 +90,13 @@ export default function ReservationDetailPage() {
       <header className="margen bg-forest pb-24 pt-8 text-white sm:pt-12">
         <div className="sala">
           <BackButton onClick={() => router.back()} className="mb-5 text-forest-200" />
-          <h1 className="titulo titulo-lg first-letter:uppercase">{fechaLarga(reservation.date)}</h1>
-          <p className="titulo titulo-md mt-3 text-lime">a las {horaCorta(reservation.time)}</p>
+          <div className="flex items-end justify-between gap-8">
+            <div>
+              <h1 className="titulo titulo-lg first-letter:uppercase">{fechaLarga(reservation.date)}</h1>
+              <p className="titulo titulo-md mt-3 text-lime">a las {horaCorta(reservation.time)}</p>
+            </div>
+            <MesaPlano plazas={reservation.guests} mesa={cancelada ? '#2A4A38' : '#C8DC2E'} silla={cancelada ? '#2A4A38' : '#7AAD94'} className="hidden h-[116px] max-w-[45%] shrink-0 md:block lg:h-[136px]" />
+          </div>
         </div>
       </header>
 
@@ -107,10 +122,17 @@ export default function ReservationDetailPage() {
               ))}
             </dl>
             {!cancelada && (
-              <button onClick={handleCancel} disabled={cancelling} className="btn btn-sm mt-5 border border-err/40 text-err hover:bg-err/5">
+              <button type="button" onClick={() => setPreguntar(true)} disabled={cancelling} className="btn btn-sm mt-5 border border-err/40 text-err hover:bg-err/5">
                 {cancelling ? 'Cancelando...' : 'Cancelar reserva'}
               </button>
             )}
+            {errorCancelar && <p role="alert" className="aviso-error mt-4">{errorCancelar}</p>}
+            <DialogoConfirmar
+              abierto={preguntar} onCerrar={() => setPreguntar(false)} onConfirmar={handleCancel}
+              titulo="¿Cancelar la reserva?"
+              texto={`Perderás la mesa del ${fechaLarga(reservation.date)} a las ${horaCorta(reservation.time)}. No se puede deshacer.`}
+              confirmar="Cancelar reserva" volver="Mantenerla"
+            />
           </div>
 
             {reservation.status === 'confirmed' && (

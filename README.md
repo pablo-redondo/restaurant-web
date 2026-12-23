@@ -31,24 +31,31 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 |---|---|
 | ![Home](docs/screenshots/home.png) | ![Carta](docs/screenshots/carta.png) |
 
-| Reservar mesa | Panel de administración |
+| Plano de la sala | Panel de administración |
 |---|---|
-| ![Reservar mesa](docs/screenshots/reservations.png) | ![Admin](docs/screenshots/admin.png) |
+| ![Elegir mesa sobre el plano](docs/screenshots/reservations.png) | ![Admin](docs/screenshots/admin.png) |
+
+| Portada en el móvil | Menú | Plano | Panel |
+|---|---|---|---|
+| ![Portada en el móvil](docs/screenshots/movil-home.png) | ![Menú en el móvil](docs/screenshots/movil-menu.png) | ![Plano en el móvil](docs/screenshots/movil-plano.png) | ![Reservas del panel en el móvil](docs/screenshots/movil-admin.png) |
 
 ## ✨ Features
 
 **Público**
 - Home, Carta, Nosotros y Contacto con fotografía de la sala a sangre y animaciones discretas al hacer scroll.
-- Flujo de reserva en 3 pasos (fecha/hora → mesa disponible → confirmación), con comprobación de disponibilidad en tiempo real contra la API.
+- **Reserva rápida** en la portada: día, hora y personas, y directo a las mesas libres.
+- Flujo de reserva en 3 pasos (fecha/hora → mesa → confirmación), con disponibilidad en tiempo real contra la API.
+- **Plano de la sala**: la mesa se elige sobre un plano de interior o terraza que distingue libres, ocupadas y demasiado pequeñas.
 - Registro / inicio de sesión con JWT persistido en `localStorage`.
-- "Mis reservas": listado, filtro por estado, detalle, cancelación.
+- "Mis reservas": próxima visita destacada, filtro por estado, detalle y cancelación con confirmación.
+- Reseñas en carrusel: tres a la vez (una en el móvil), avance automático cada 10 segundos y botón de pausa.
 - Reseñas verificadas: solo puede reseñar quien tuvo una reserva confirmada; una reseña por reserva (reforzado también en la API).
-- Diseño responsive (móvil, tablet, escritorio) con menú de navegación adaptado a cada tamaño.
+- Diseño responsive (móvil, tablet, escritorio) con menú a pantalla completa en el móvil y sin desbordes entre 360 y 1920 px.
 
 **Panel de administración** (`/admin`, protegido por rol)
 - Dashboard con ocupación, reservas del día y pendientes de confirmar.
-- Gestión de reservas (filtros, cambio de estado).
-- Gestión de mesas (alta, activar/desactivar por zona).
+- Gestión de reservas (filtros, cambio de estado): tabla en escritorio, fichas en móvil y tablet.
+- Gestión de mesas sobre el mismo plano de la sala (alta, activar/desactivar por zona).
 - Reseñas: nota media, reparto por estrellas, filtros y buscador.
 
 ## 🛠 Stack
@@ -128,9 +135,12 @@ Verde bosque, lima y crema, los colores de la sala: el terciopelo de los bancos,
 - **Color** (`tailwind.config.ts`): `forest`, `lime`, `crema`, `salvia` y `noche`. La lima se reserva para la acción principal y los acentos. En la carta cada sección tiene su tono: huerta, mar, tierra y dulce.
 - **Tipografía**: Syne en titulares, Plus Jakarta Sans en texto.
 - **Piezas comunes** (`src/app/globals.css`): titulares, botones, campos y tarjetas se definen una vez (`.titulo`, `.btn`, `.campo`, `.tarjeta`) y se usan en la web y en el panel.
-- **Mesas**: `MesaPlano` dibuja una mesa en planta con sus sillas; se usa al elegir mesa y en el panel.
-- **Movimiento**: todo respeta `prefers-reduced-motion`.
+- **La mesa vista desde arriba** es la seña de la casa: `MesaPlano` dibuja una mesa con sus sillas y `PlanoSala` la zona entera. Aparece al elegir mesa, en la próxima visita, en el panel y hasta en el 404.
+- **Movimiento**: transiciones entre páginas con View Transitions y efectos ligados al scroll solo con CSS. Todo respeta `prefers-reduced-motion`.
+- **Plataforma antes que librerías**: `<dialog>` nativo para menú y confirmaciones, `scroll-snap` para el carrusel, `<select>` nativo en la reserva rápida. Cero dependencias de interfaz.
 - La carta (`src/lib/carta.ts`) y el horario (`src/lib/horario.ts`) son datos con una única fuente.
+
+Las decisiones y los cambios, pantalla a pantalla, están en [docs/DISENO.md](docs/DISENO.md).
 
 ## ☁️ Despliegue
 

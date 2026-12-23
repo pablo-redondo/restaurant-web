@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { tablesApi, describeApiError } from '@/lib/api';
 import type { Table } from '@/types';
 import MesaPlano from '@/components/MesaPlano';
+import PlanoSala from '@/components/PlanoSala';
 import ErrorState from '@/components/ErrorState';
 
 type ZoneFilter = 'all' | 'interior' | 'terraza';
@@ -11,16 +12,16 @@ type ZoneFilter = 'all' | 'interior' | 'terraza';
 function TableCard({ table, onToggle }: { table: Table; onToggle: (t: Table) => void }) {
   const activa = table.is_active;
   return (
-    <div className={`flex flex-col items-center rounded-card-lg border border-forest-200 p-5 text-center ${activa ? 'bg-white' : 'bg-forest-100'}`}>
-      <span className="flex h-[96px] w-full items-center justify-center">
-        <MesaPlano plazas={table.capacity} mesa={activa ? '#172E22' : '#A3B3A9'} silla={activa ? '#A8CCBA' : '#C4D5CA'} className="max-w-full" />
+    <li className="flex flex-col items-center p-2 sm:min-w-[136px] sm:p-3 text-center">
+      <span className="flex h-[84px] w-full items-center justify-center">
+        <MesaPlano plazas={table.capacity} mesa={activa ? '#172E22' : '#B9C2BA'} silla={activa ? '#7AAD94' : '#D3D9D2'} className="max-w-full" />
       </span>
-      <p className="titulo titulo-sm mt-4 text-forest">Mesa {table.number}</p>
-      <p className="mt-1 text-[15px] text-tenue">{table.capacity} personas{activa ? '' : ', inactiva'}</p>
-      <button onClick={() => onToggle(table)} aria-label={`${activa ? 'Desactivar' : 'Activar'} mesa ${table.number}`} className={`btn btn-sm mt-4 w-full ${activa ? 'btn-linea' : 'btn-bosque'}`}>
+      <p className="titulo mt-3 text-[18px] text-forest">Mesa {table.number}</p>
+      <p className="mt-1 text-[15px] text-texto">{table.capacity} personas{activa ? '' : ', inactiva'}</p>
+      <button onClick={() => onToggle(table)} aria-label={`${activa ? 'Desactivar' : 'Activar'} mesa ${table.number}`} className={`btn btn-sm mt-3 w-full ${activa ? 'btn-linea bg-white/70' : 'btn-bosque'}`}>
         {activa ? 'Desactivar' : 'Activar'}
       </button>
-    </div>
+    </li>
   );
 }
 
@@ -123,19 +124,19 @@ export default function AdminTablesPage() {
       )}
 
       {loading ? (
-        <p role="status" className="py-14 text-center font-bold">Cargando mesas...</p>
+        <div role="status" className="esqueleto h-[420px]"><span className="sr-only">Cargando mesas...</span></div>
       ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : zonas.length === 0 ? (
         <p className="py-14 text-center">No hay mesas para mostrar.</p>
-      ) : zonas.map(({ zona, mesas }) => (
-        <section key={zona} className="mb-10">
+      ) : <div className={`grid items-start gap-8 ${zonas.length > 1 ? '2xl:grid-cols-2' : ''}`}>{zonas.map(({ zona, mesas }) => (
+        <section key={zona} className="min-w-0">
           <h2 className="titulo mb-4 titulo-sm text-forest first-letter:uppercase">{zona}</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+          <PlanoSala zona={zona}>
             {mesas.map(t => <TableCard key={t.id} table={t} onToggle={toggleActive} />)}
-          </div>
+          </PlanoSala>
         </section>
-      ))}
+      ))}</div>}
     </div>
   );
 }

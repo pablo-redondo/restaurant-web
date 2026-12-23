@@ -73,10 +73,11 @@ export default function CustomCursor() {
         style={{
           width:  hov ? 48 : 36,
           height: hov ? 48 : 36,
-          borderColor: '#C8DC2E',
-          backgroundColor: hov ? 'rgba(200,220,46,0.12)' : 'transparent',
+          // Sobre un botón el aro se queda en halo: con borde tapaba el texto
+          borderColor: hov ? 'transparent' : '#C8DC2E',
+          backgroundColor: hov ? 'rgba(200,220,46,0.16)' : 'transparent',
           willChange: 'transform',
-          transition: 'width 300ms cubic-bezier(0.22,1,0.36,1), height 300ms cubic-bezier(0.22,1,0.36,1), background-color 300ms',
+          transition: 'width 300ms cubic-bezier(0.22,1,0.36,1), height 300ms cubic-bezier(0.22,1,0.36,1), background-color 300ms, border-color 200ms',
         }}
       />
     </>

@@ -55,7 +55,8 @@ export default function NosotrosPage() {
               <p>Hoy somos dos generaciones en la cocina. Diego Marqués, formado en Lyon y San Sebastián, aporta técnica y viaje a una cocina que nunca ha olvidado sus raíces.</p>
             </div>
           </AnimateIn>
-          <ol className="border-l-2 border-forest-200">
+          <ol className="relative border-l-2 border-forest-200">
+            <li aria-hidden="true" className="linea-tiempo absolute inset-y-0 -left-[3px] hidden w-[4px] rounded-full bg-lime motion-safe:supports-[(animation-timeline:view())_and_(animation-range:entry)]:block" />
             {milestones.map(m => (
               <li key={m.year} className="relative pb-11 pl-8 last:pb-0 sm:pl-12">
                 <span aria-hidden="true" className="absolute -left-[10px] top-[9px] h-[18px] w-[18px] rounded-full border-[5px] border-forest bg-lime" />
@@ -115,7 +116,7 @@ export default function NosotrosPage() {
         <div className="absolute inset-0 bg-noche/70" />
         <AnimateIn className="sala relative">
           <blockquote className="max-w-[900px]">
-            <p className="titulo titulo-lg text-white">Cocinar bien es dar lo mejor de uno mismo en cada plato. <span className="text-lime">No hay otra fórmula.</span></p>
+            <p className="titulo titulo-lg text-white">Cocinar bien es dar lo mejor de uno mismo en cada plato. <span className="inline-block text-lime">No hay otra fórmula.</span></p>
             <footer className="mt-8 text-[17px] text-forest-100">Alejandro Marqués, fundador</footer>
           </blockquote>
         </AnimateIn>

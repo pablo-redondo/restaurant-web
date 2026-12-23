@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {[0, 1, 2].map(n => <span key={n} className="block h-[2px] w-[22px] rounded-full bg-forest" />)}
         </button>
         <h1 className="titulo text-[24px] text-forest">{currentLabel}</h1>
-        <p className="ml-auto text-right text-[15px] text-tenue first-letter:uppercase">{today}</p>
+        <p className="ml-auto hidden text-right text-[15px] text-tenue first-letter:uppercase sm:block">{today}</p>
       </header>
 
       <div className="px-4 pb-16 pt-6 sm:px-8 sm:pt-8">{children}</div>

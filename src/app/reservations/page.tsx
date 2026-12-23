@@ -9,6 +9,7 @@ import { fechaLarga, isoLocal } from '@/lib/fechas';
 import { ahoraEnMadrid, cierraElDia, horasReserva } from '@/lib/horario';
 import type { Table } from '@/types';
 import MesaPlano from '@/components/MesaPlano';
+import PlanoSala from '@/components/PlanoSala';
 import BackButton from '@/components/BackButton';
 import ErrorState from '@/components/ErrorState';
 
@@ -148,6 +149,8 @@ export default function ReservationsPage() {
   const [guests, setGuests] = useState(2);
   const [locationTab, setLocationTab] = useState<'interior' | 'terraza'>('interior');
   const [tables, setTables] = useState<Table[]>([]);
+  const [sala, setSala] = useState<Table[]>([]);
+  const [buscarAlEntrar, setBuscarAlEntrar] = useState(false);
   const [loadingTables, setLoadingTables] = useState(false);
   const [tablesError, setTablesError] = useState('');
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
@@ -167,11 +170,22 @@ export default function ReservationsPage() {
   // este componente ya en el paso 3 tras volver de login, reservationsApi.create).
   const isFirstRequestRef = useRef(true);
 
-  // La portada enlaza con ?guests=N. Se lee aquí (y no con useSearchParams)
-  // para que la página siga prerenderizándose entera.
+  // La reserva rápida de la portada enlaza con ?date&time&guests. Se lee aquí (y no
+  // con useSearchParams) para que la página siga prerenderizándose entera.
   useEffect(() => {
-    const n = Number(new URLSearchParams(window.location.search).get('guests'));
+    const q = new URLSearchParams(window.location.search);
+    const n = Number(q.get('guests'));
     if (Number.isInteger(n) && n >= 1 && n <= MAX_GUESTS) setGuests(n);
+
+    const dia = q.get('date') ?? '';
+    const hora = q.get('time') ?? '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || Number.isNaN(new Date(`${dia}T12:00:00`).getTime())) return;
+    // Un enlace viejo puede traer una hora que ya pasó o un día cerrado: se queda en el paso 1.
+    if (!horasReserva(dia, ahoraEnMadrid()).some(({ horas }) => horas.includes(hora))) return;
+    setDate(dia);
+    setTime(hora);
+    setStep(2);
+    setBuscarAlEntrar(true);
   }, []);
 
   useEffect(() => {
@@ -216,6 +230,8 @@ export default function ReservationsPage() {
       setTables(libres);
       // Si al cambiar día, hora o comensales la mesa elegida ya no está libre, se suelta.
       setSelectedTable(prev => (prev && libres.some(t => t.id === prev.id) ? prev : null));
+      // El resto de la sala solo completa el plano: si falla, se ven las libres y ya está.
+      tablesApi.plano().then(r => setSala(r.tables.filter(t => t.is_active))).catch(() => {});
     } catch (err) {
       setTablesError(describeApiError(err));
       setTables([]);
@@ -224,6 +240,12 @@ export default function ReservationsPage() {
       isFirstRequestRef.current = false;
     }
   }, [date, time, guests]);
+
+  useEffect(() => {
+    if (!buscarAlEntrar) return;
+    setBuscarAlEntrar(false);
+    loadTables();
+  }, [buscarAlEntrar, loadTables]);
 
   const elegirDia = (iso: string) => {
     setDate(iso);
@@ -267,6 +289,9 @@ export default function ReservationsPage() {
   };
 
   const filteredTables = tables.filter(t => t.location === locationTab);
+  const libres = new Set(tables.map(t => t.id));
+  const mesasPlano = [...filteredTables, ...sala.filter(t => t.location === locationTab && !libres.has(t.id))]
+    .sort((a, b) => a.number - b.number);
 
   const personas = `${guests} ${guests === 1 ? 'persona' : 'personas'}`;
   const filas = [
@@ -383,19 +408,30 @@ export default function ReservationsPage() {
                       <p className="mt-3 text-texto">Prueba en la otra zona o cambia la hora.</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-                      {filteredTables.map(table => {
-                        const isSelected = selectedTable?.id === table.id;
-                        return (
-                          <button key={table.id} type="button" onClick={() => setSelectedTable(table)} aria-pressed={isSelected}
-                            className={`flex flex-col items-center rounded-card-lg border px-4 pb-5 pt-7 text-center transition-all duration-200 ${isSelected ? 'border-forest bg-forest text-white' : 'border-forest-200 text-forest hover:-translate-y-0.5 hover:border-forest'}`}>
-                            <MesaPlano plazas={table.capacity} mesa={isSelected ? '#C8DC2E' : '#172E22'} silla={isSelected ? '#7AAD94' : '#A8CCBA'} className="h-[84px] max-w-full" />
-                            <span className="titulo titulo-sm mt-6 block">Mesa {table.number}</span>
-                            <span className={`mt-1 block text-[15px] ${isSelected ? 'font-semibold text-lime' : 'text-tenue'}`}>{isSelected ? 'Seleccionada' : `Hasta ${table.capacity} personas`}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <>
+                      <PlanoSala zona={locationTab}>
+                        {mesasPlano.map(table => {
+                          const libre = libres.has(table.id);
+                          const isSelected = selectedTable?.id === table.id;
+                          const detalle = isSelected ? 'Seleccionada' : libre ? `Hasta ${table.capacity} personas` : table.capacity < guests ? 'Pequeña' : 'Ocupada';
+                          return (
+                            <li key={table.id}>
+                              <button type="button" disabled={!libre} onClick={() => setSelectedTable(table)} aria-pressed={isSelected}
+                                className={`flex w-full flex-col sm:min-w-[132px] items-center rounded-card-lg px-2 py-3 text-center text-forest sm:px-3 transition-[transform,background-color] duration-200 ${isSelected ? 'bg-forest !text-white' : libre ? 'hover:-translate-y-1 hover:bg-white' : 'cursor-not-allowed opacity-60'}`}>
+                                <MesaPlano plazas={table.capacity}
+                                  mesa={isSelected ? '#C8DC2E' : libre ? '#172E22' : '#B9C2BA'} silla={isSelected ? '#7AAD94' : libre ? '#7AAD94' : '#D3D9D2'}
+                                  className="h-[76px] max-w-full" />
+                                <span className="titulo mt-3 block text-[18px]">Mesa {table.number}</span>
+                                <span className={`mt-1 block text-[14px] ${isSelected ? 'font-semibold text-lime' : 'text-texto'}`}>{detalle}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </PlanoSala>
+                      <p className="mt-4 text-[15px] text-tenue">
+                        {filteredTables.length === 1 ? '1 mesa libre' : `${filteredTables.length} mesas libres`} en {locationTab} para {personas}, a las {time}. La posición en el plano es orientativa.
+                      </p>
+                    </>
                   )}
                 </div>
               )}

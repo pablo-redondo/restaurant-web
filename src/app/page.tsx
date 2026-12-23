@@ -4,6 +4,7 @@ import Image from 'next/image';
 import ReviewsSection from './ReviewsSection';
 import AnimateIn from '@/components/AnimateIn';
 import EstadoLocal from '@/components/EstadoLocal';
+import ReservaRapida from '@/components/ReservaRapida';
 import { CARTA } from '@/lib/carta';
 import { HORARIO } from '@/lib/horario';
 
@@ -28,30 +29,26 @@ export default function HomePage() {
     <>
       {/* La sala, encuadrada a la altura de las mesas. Solo se oscurece el lado del texto. */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-noche">
+<div className="paralaje absolute inset-0">
         <Image
           src="/hero.webp" alt="Sala del restaurante Marqués, con lámparas de cristal y banco de terciopelo verde"
           fill priority sizes="100vw" className="anim-fade-in object-cover object-[35%_40%] md:object-[50%_66%]"
         />
+        </div>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,18,12,.72)_0%,rgba(8,18,12,.05)_26%,rgba(8,18,12,.1)_42%,rgba(8,18,12,.93)_88%)] md:bg-[linear-gradient(180deg,rgba(8,18,12,.7)_0%,rgba(8,18,12,0)_24%),linear-gradient(8deg,rgba(8,18,12,.95)_12%,rgba(8,18,12,.62)_42%,rgba(8,18,12,0)_72%)]" />
 
-        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-28 pt-32 sm:px-8 md:pb-16 lg:px-[52px]">
+        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-6 pt-32 sm:px-8 md:pb-12 lg:px-[52px]">
           <h1 className="anim-text-reveal titulo titulo-xl text-white" style={{ animationDelay: '0.15s' }}>
             Una experiencia<br />que <em className="not-italic text-lime">no olvidarás</em>
           </h1>
-          <div className="anim-fade-up mt-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 md:mt-9" style={{ animationDelay: '0.35s' }}>
-            <div>
-              <p className="max-w-[30em] text-[17px] leading-[1.65] text-[#E2ECE6] md:text-[19px]">
-                Cocina de temporada, ingredientes de mercado y una terraza que enamora en cada estación del año.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/reservations" className="btn btn-lima">Reservar mesa</Link>
-                <Link href="/carta" className="btn btn-linea-clara">Ver carta</Link>
-              </div>
-            </div>
-            <div className="hidden text-right text-[16px] leading-[1.7] text-white lg:block">
-              <EstadoLocal className="font-semibold text-lime" />
-              <p>Gran Vía, 45, Madrid</p>
-            </div>
+          <div className="anim-fade-up mt-6 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 md:mt-8" style={{ animationDelay: '0.35s' }}>
+            <p className="max-w-[30em] text-[17px] leading-[1.65] text-[#E2ECE6] md:text-[19px]">
+              Cocina de temporada, ingredientes de mercado y una terraza que enamora en cada estación del año.
+            </p>
+            <EstadoLocal className="text-[16px] text-lime" />
+          </div>
+          <div className="anim-fade-up mt-7 md:mt-10" style={{ animationDelay: '0.5s' }}>
+            <ReservaRapida />
           </div>
         </div>
       </section>
@@ -105,10 +102,10 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-noche margen py-20 text-white sm:py-32">
         <Image src="/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_14%]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,18,12,.9)_0%,rgba(8,18,12,.62)_55%,rgba(8,18,12,.8)_100%)]" />
-        <div className="relative mx-auto grid max-w-[1216px] items-end gap-14 md:grid-cols-[1fr_380px]">
+        <div className="relative mx-auto grid max-w-[1216px] items-end gap-14 md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_380px]">
           <AnimateIn>
             <h2 className="titulo titulo-lg">Te guardamos<br />una mesa</h2>
-            <p className="mt-6 text-[18px] text-[#E2ECE6]">Gran Vía, 45, Madrid. <a href="tel:+34910000000" className="underline decoration-lime decoration-2 underline-offset-4">+34 91 000 0000</a></p>
+            <p className="mt-6 text-[18px] text-[#E2ECE6]">Gran Vía, 45, Madrid. <a href="tel:+34910000000" className="whitespace-nowrap underline decoration-lime decoration-2 underline-offset-4">+34 91 000 0000</a></p>
             <Link href="/reservations" className="btn btn-lima mt-9">Reservar mesa</Link>
           </AnimateIn>
           <dl className="divide-y divide-white/20 text-[16px]">

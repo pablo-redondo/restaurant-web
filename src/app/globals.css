@@ -28,6 +28,9 @@ body {
 @media (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor * { cursor: none !important; }
+  /* Un diálogo nativo se pinta por encima del cursor propio: ahí manda el del sistema */
+  body.has-custom-cursor dialog, body.has-custom-cursor dialog * { cursor: default !important; }
+  body.has-custom-cursor dialog :is(a, button) { cursor: pointer !important; }
 }
 
 /* ── Keyframes ─────────────────────────────────────────────── */
@@ -60,29 +63,6 @@ body {
 .anim-scale-in    { animation: scaleIn    0.6s  cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-text-reveal { animation: textReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; display: block; }
 
-/* Shimmer CTA — sólido en reposo, brillo al hover */
-.btn-cta-shimmer {
-  background: #172E22;
-  position: relative;
-  overflow: hidden;
-}
-.btn-cta-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 25%,
-    rgba(255,255,255,0.18) 50%,
-    transparent 75%
-  );
-  transform: translateX(-100%) skewX(-12deg);
-  pointer-events: none;
-}
-.btn-cta-shimmer:hover::after {
-  animation: shimmerSweep 0.85s ease-in-out infinite;
-}
-
 /* Variante lima del shimmer, para CTAs sobre fondos oscuros (navbar) */
 .btn-cta-shimmer-lime {
   background: #C8DC2E;
@@ -108,7 +88,7 @@ body {
 
 /* ── Piezas comunes ──────────────────────────────────────── */
 @layer components {
-  .titulo { @apply font-heading font-bold tracking-[-0.02em] leading-[1.04]; }
+  .titulo { @apply font-heading font-bold tracking-[-0.02em] leading-[1.04]; text-wrap: balance; }
   .titulo-xl { font-size: clamp(39px, 7.3vw, 112px); line-height: 1; letter-spacing: -0.025em; }
   .titulo-lg { font-size: clamp(34px, 4.8vw, 68px); }
   .titulo-md { font-size: clamp(27px, 3vw, 42px); line-height: 1.1; }
@@ -135,10 +115,53 @@ body {
            transition-colors focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest;
   }
   .aviso-error { @apply rounded-btn border border-err/30 bg-err/5 px-4 py-3 text-[15px] font-medium text-err; }
+  /* Desplegable nativo con nuestra flecha */
+  select.campo {
+    @apply cursor-pointer appearance-none truncate pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23172E22' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+  }
+  .esqueleto   { @apply animate-pulse rounded-card bg-forest-200/60; }
   .pastilla    { @apply min-h-[44px] shrink-0 rounded-btn px-5 text-[15px] font-semibold transition-colors; }
 }
 
 :focus-visible { outline: 3px solid #8A9C1E; outline-offset: 3px; }
+
+p { text-wrap: pretty; }
+
+/* ── Diálogos nativos ────────────────────────────────────── */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgba(8, 18, 12, .62); }
+
+/* ── Movimiento ligado al scroll ─────────────────────────────
+   Decorativo: donde el navegador no lo admite, la página se ve igual, quieta. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  dialog[open]::backdrop { animation: fadeIn 0.25s ease-out; }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* La foto de cabecera se queda atrás al bajar */
+    @keyframes paralaje { to { translate: 0 14%; } }
+    .paralaje { animation: paralaje auto linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+
+    /* La línea de la cronología se va llenando de lima */
+    @keyframes llenar { from { scale: 1 0; } }
+    .linea-tiempo { transform-origin: top; animation: llenar auto linear both; animation-timeline: view(); animation-range: entry 45% exit 15%; }
+
+    @keyframes avance { to { scale: 1 1; } }
+    .progreso-pagina { scale: 0 1; transform-origin: left; animation: avance auto linear both; animation-timeline: scroll(); }
+  }
+}
+
+/* ── Cambio de página ────────────────────────────────────── */
+header.barra { view-transition-name: barra; }
+::view-transition-group(barra) { z-index: 10; }
+::view-transition-old(.pagina) { animation: fadeIn 0.14s ease-in reverse both; }
+::view-transition-new(.pagina) { animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 
 /* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {

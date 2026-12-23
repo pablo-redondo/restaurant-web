@@ -61,7 +61,13 @@ export default function AdminDashboard() {
   useEffect(() => { load(); }, [load]);
 
   if (error) return <ErrorState message={error} onRetry={load} />;
-  if (!panel) return <p role="status" className="py-20 text-center font-bold">Cargando el día...</p>;
+  if (!panel) return (
+    <div role="status" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <span className="sr-only">Cargando el día...</span>
+      {[0, 1, 2, 3].map(i => <div key={i} className="esqueleto h-[136px]" />)}
+      {[4, 5].map(i => <div key={i} className="esqueleto col-span-2 h-[340px]" />)}
+    </div>
+  );
 
   const max = Math.max(1, ...panel.semana.map(d => d.comensales));
 

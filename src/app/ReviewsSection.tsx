@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { reviewsApi } from '@/lib/api';
 import type { Review } from '@/types';
 import AnimateIn from '@/components/AnimateIn';
 
-const TIMEOUT_MS   = 5000;
-const PER_PAGE     = 3;      // reseñas visibles a la vez
+const TIMEOUT_MS   = 20000;  // la API puede tardar en despertar
+const PER_PAGE     = 3;      // reseñas visibles a la vez (una en el móvil)
 const ROTATE_MS    = 10000;  // cada cuánto pasa a las siguientes
 
 type Status = 'loading' | 'done' | 'empty';
@@ -22,18 +22,114 @@ function Stars({ rating, className = '' }: { rating: number; className?: string 
   );
 }
 
+function Resena({ r }: { r: Review }) {
+  const date = new Date(r.created_at).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  return (
+    <figure className="flex h-full flex-col rounded-card-lg border border-[#E0DCD0] bg-white p-6">
+      <Stars rating={r.rating} className="mb-4 text-[17px]" />
+      <span className="sr-only">{r.rating} de 5 estrellas.</span>
+      {r.comment && (
+        <blockquote className="mb-5 line-clamp-4 flex-1 text-[17px] leading-[1.6] text-forest">&ldquo;{r.comment}&rdquo;</blockquote>
+      )}
+      <figcaption className="mt-auto flex items-baseline justify-between gap-x-3 sm:max-lg:flex-col border-t border-[#EFEDE5] pt-4">
+        <span className="max-w-full truncate font-semibold text-forest">{r.user_name ?? 'Cliente'}</span>
+        <span className="shrink-0 text-[14px] text-tenue first-letter:uppercase">{date}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Carrusel sobre scroll nativo: se puede arrastrar con el dedo y avanza solo. */
+function Carrusel({ reviews }: { reviews: Review[] }) {
+  const pista = useRef<HTMLUListElement>(null);
+  const [porPagina, setPorPagina] = useState(PER_PAGE);
+  const [page, setPage] = useState(0);
+  const [encima, setEncima] = useState(false);   // ratón o foco sobre las reseñas
+  const [parado, setParado] = useState(false);   // botón de pausa
+
+  const total = Math.ceil(reviews.length / porPagina);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const medir = () => setPorPagina(mq.matches ? PER_PAGE : 1);
+    medir();
+    mq.addEventListener('change', medir);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setParado(true);
+    return () => mq.removeEventListener('change', medir);
+  }, []);
+
+  const destino = useCallback((i: number) => {
+    const el = pista.current;
+    const tarjeta = el?.children[i * porPagina] as HTMLElement | undefined;
+    if (!el || !tarjeta) return 0;
+    return Math.min(tarjeta.offsetLeft - (el.children[0] as HTMLElement).offsetLeft, el.scrollWidth - el.clientWidth);
+  }, [porPagina]);
+
+  const irA = useCallback((i: number) => {
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pista.current?.scrollTo({ left: destino(i), behavior: suave ? 'smooth' : 'instant' });
+  }, [destino]);
+
+  const alDesplazar = () => {
+    const x = pista.current?.scrollLeft ?? 0;
+    let cerca = 0;
+    for (let i = 1; i < total; i++) if (Math.abs(destino(i) - x) < Math.abs(destino(cerca) - x)) cerca = i;
+    setPage(cerca);
+  };
+
+  // `page` entre las dependencias: si alguien pasa a mano, los 10 segundos vuelven a empezar.
+  useEffect(() => {
+    if (encima || parado) return;
+    const id = setTimeout(() => irA((page + 1) % total), ROTATE_MS);
+    return () => clearTimeout(id);
+  }, [encima, parado, page, total, irA]);
+
+  return (
+    <div
+      role="region" aria-roledescription="carrusel" aria-label="Reseñas de clientes"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setEncima(true); }} onPointerLeave={() => setEncima(false)}
+      onFocusCapture={e => { if (e.target.matches(':focus-visible')) setEncima(true); }} onBlurCapture={() => setEncima(false)}
+    >
+      <ul
+        ref={pista} onScroll={alDesplazar} tabIndex={0} aria-label="Reseñas"
+        className="relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {reviews.map(r => (
+          <li key={r.id} className="w-full shrink-0 snap-start sm:w-[calc((100%-2rem)/3)]"><Resena r={r} /></li>
+        ))}
+      </ul>
+
+      <div className="mt-5 flex items-center justify-center gap-1">
+        {Array.from({ length: total }, (_, i) => (
+          <button
+            key={i} type="button" onClick={() => irA(i)} aria-current={i === page ? 'true' : undefined}
+            aria-label={porPagina === 1 ? `Ver reseña ${i + 1} de ${reviews.length}` : `Ver reseñas ${i * porPagina + 1} a ${Math.min((i + 1) * porPagina, reviews.length)}`}
+            className="group grid h-8 min-w-[24px] place-items-center"
+          >
+            <span className={`block h-[6px] rounded-full transition-[width,background-color] duration-300 ${i === page ? 'w-7 bg-forest' : 'w-[6px] bg-[#8E998F] group-hover:bg-forest'}`} />
+          </button>
+        ))}
+        <button type="button" onClick={() => setParado(p => !p)} aria-label={parado ? 'Reanudar el paso automático' : 'Pausar el paso automático'}
+          className="ml-2 grid h-8 w-8 place-items-center rounded-btn text-forest transition-colors hover:bg-white">
+          <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor">
+            {parado ? <path d="M1 0v14l11-7z" /> : <path d="M0 0h4v14H0zM8 0h4v14H8z" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ReviewsSection() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [avg,     setAvg]     = useState<number | null>(null);
   const [total,   setTotal]   = useState<number | null>(null);
   const [status,  setStatus]  = useState<Status>('loading');
-  const [page,    setPage]    = useState(0);
-  const [paused,  setPaused]  = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    // Si el API tarda más de 5s, desaparecer limpiamente
+    // Si la API no llega a responder, la sección desaparece sin dejar rastro
     const timer = setTimeout(() => {
       if (!cancelled) setStatus('empty');
     }, TIMEOUT_MS);
@@ -58,125 +154,25 @@ export default function ReviewsSection() {
     return () => { cancelled = true; clearTimeout(timer); };
   }, []);
 
-  // Grupos de 3: cada uno es una "diapositiva" del carrusel.
-  const pages = useMemo(() => {
-    const out: Review[][] = [];
-    for (let i = 0; i < reviews.length; i += PER_PAGE) out.push(reviews.slice(i, i + PER_PAGE));
-    return out;
-  }, [reviews]);
-
-  const hasCarousel = pages.length > 1;
-
-  // Rotación automática. Se detiene al pasar el ratón o al enfocar con teclado,
-  // y se desactiva si el usuario pide movimiento reducido.
-  const pagesLen = pages.length;
-  useEffect(() => {
-    if (!hasCarousel || paused) return;
-    if (typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-    const id = setInterval(() => setPage(p => (p + 1) % pagesLen), ROTATE_MS);
-    return () => clearInterval(id);
-  }, [hasCarousel, paused, pagesLen]);
-
-  // Sin reseñas o timeout → ocultar la sección entera (cabecera incluida).
   if (status === 'empty') return null;
 
-  if (status === 'loading') {
-    return (
-      <section className="bg-[#F1EFE9] px-5 sm:px-8 lg:px-[52px] py-12">
-        <div className="max-w-[1216px] mx-auto flex items-center gap-3 text-[#8A9C90] text-[13px]">
-          <span className="flex gap-1 items-center" aria-hidden="true">
-            {[0, 1, 2].map(i => (
-              <span
-                key={i}
-                className="w-[5px] h-[5px] rounded-full bg-[#B8CCBF] inline-block animate-pulse"
-                style={{ animationDelay: `${i * 180}ms` }}
-              />
-            ))}
-          </span>
-          <span>Cargando reseñas…</span>
-        </div>
-      </section>
-    );
-  }
-
   // Sin carrusel, la rejilla se ajusta al número real para no dejar huecos.
-  const visible = pages[0] ?? [];
-  const gridCols = hasCarousel || visible.length >= 3
-    ? 'sm:grid-cols-3'
-    : visible.length === 2
-      ? 'sm:grid-cols-2 max-w-[740px] mx-auto'
-      : 'max-w-[560px] mx-auto';
-
-  const renderCard = (r: Review, i: number) => {
-    const initial = r.user_name ? r.user_name.charAt(0).toUpperCase() : '?';
-    const date    = new Date(r.created_at).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-
-    return (
-      <figure
-        key={r.id}
-        className="relative h-full flex flex-col bg-white rounded-[14px] overflow-hidden border border-[#E3E0D6] p-6 group transition-all duration-300 hover:border-[#C8DC2E]/60 hover:shadow-[0_16px_34px_rgba(23,46,34,0.10)] hover:-translate-y-1"
-        style={{ transitionDelay: `${i * 40}ms` }}
-      >
-        {/* Barra lima al hover — mismo patrón que las tarjetas de la carta */}
-        <span
-          aria-hidden="true"
-          className="absolute top-0 left-0 right-0 h-[3px] bg-[#C8DC2E] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
-        />
-        <Stars rating={r.rating} className="text-[13px] tracking-[1px] mb-4" />
-        <span className="sr-only">{r.rating} de 5 estrellas.</span>
-
-        {r.comment && (
-          <blockquote className="text-[#2E4636] text-[16px] leading-[1.65] mb-5 flex-1 line-clamp-4">
-            &ldquo;{r.comment}&rdquo;
-          </blockquote>
-        )}
-
-        <figcaption className="flex items-center gap-3 mt-auto pt-4 border-t border-[#EFEDE5]">
-          <span className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-heading font-bold text-[#C8DC2E] bg-[#172E22] shrink-0">
-            {initial}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[15px] font-semibold text-[#172E22] truncate">
-              {r.user_name ?? 'Cliente'}
-            </span>
-            <span className="block text-[14px] text-tenue mt-0.5 first-letter:uppercase">{date}</span>
-          </span>
-        </figcaption>
-      </figure>
-    );
-  };
+  const rejilla = ['', 'max-w-[560px]', 'max-w-[800px] sm:grid-cols-2', 'sm:grid-cols-3'][reviews.length] ?? '';
 
   return (
-    <section className="relative bg-[#F1EFE9] px-5 sm:px-8 lg:px-[52px] py-14 sm:py-[68px] overflow-hidden">
-      {/* Halo lima muy sutil: rompe la planitud del fondo sin robar protagonismo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -right-24 w-[380px] h-[380px] rounded-full opacity-[0.16]"
-        style={{ background: 'radial-gradient(circle, #C8DC2E 0%, transparent 68%)' }}
-      />
-
-      <div className="relative max-w-[1216px] mx-auto">
-        {/* ── Cabecera compacta: titular a la izquierda, nota media a la derecha ── */}
-        <AnimateIn className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 mb-9">
-          <div>
-            <h2 className="titulo titulo-md text-forest">
-              Nuestros clientes
-            </h2>
-          </div>
-
+    <section className="margen bg-crema py-14 sm:py-[68px]">
+      <div className="sala">
+        <AnimateIn className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <h2 className="titulo titulo-md text-forest">Nuestros clientes</h2>
           {avg !== null && (
             <div className="flex items-center gap-3.5">
-              <p className="font-heading font-bold text-[40px] leading-none text-[#172E22] tabular-nums">
-                {avg.toFixed(1).replace('.', ',')}
-              </p>
+              <p className="titulo text-[42px] !leading-none tabular-nums text-forest">{avg.toFixed(1).replace('.', ',')}</p>
               <div className="leading-tight">
-                <Stars rating={avg} className="text-[13px] tracking-[1px]" />
-                <p className="text-[#5A6B60] text-[14px] mt-1.5">
+                <Stars rating={avg} className="text-[15px]" />
+                <p className="mt-1 text-[14px] text-tenue">
                   <span className="sr-only">Valoración media {avg.toFixed(1)} sobre 5. </span>
                   {total !== null
-                    ? `Sobre ${total} ${total === 1 ? 'reseña verificada' : 'reseñas verificadas'}`
+                    ? `${total} ${total === 1 ? 'reseña verificada' : 'reseñas verificadas'}`
                     : 'Reseñas verificadas'}
                 </p>
               </div>
@@ -184,59 +180,16 @@ export default function ReviewsSection() {
           )}
         </AnimateIn>
 
-        {/* ── Reseñas ── */}
-        <AnimateIn delay={120}>
-          {hasCarousel ? (
-            <div
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-              onFocusCapture={() => setPaused(true)}
-              onBlurCapture={() => setPaused(false)}
-            >
-              <div
-                className="overflow-hidden"
-                role="region"
-                aria-roledescription="carrusel"
-                aria-label="Reseñas de clientes"
-              >
-                <div
-                  className="flex transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                  style={{ transform: `translateX(-${page * 100}%)` }}
-                >
-                  {pages.map((group, gi) => (
-                    <div
-                      key={gi}
-                      className="w-full shrink-0 grid sm:grid-cols-3 gap-4 items-stretch"
-                      aria-hidden={gi !== page}
-                    >
-                      {group.map(renderCard)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Paginación: además de indicar, permite saltar de grupo */}
-              <div className="flex justify-center items-center gap-2.5 mt-7">
-                {pages.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setPage(i)}
-                    aria-label={`Ver reseñas ${i * PER_PAGE + 1} a ${Math.min((i + 1) * PER_PAGE, reviews.length)}`}
-                    aria-current={i === page}
-                    className={`h-[6px] rounded-full transition-all duration-300 hover:bg-[#8A9C1E] ${
-                      i === page ? 'w-7 bg-[#172E22]' : 'w-[6px] bg-[#C2C9BE]'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className={`grid gap-4 items-stretch ${gridCols}`}>
-              {visible.map(renderCard)}
-            </div>
-          )}
-        </AnimateIn>
+        {status === 'loading' ? (
+          <div role="status" className="grid gap-4 sm:grid-cols-3">
+            <span className="sr-only">Cargando reseñas…</span>
+            {[0, 1, 2].map(i => <div key={i} className={`esqueleto h-[232px] ${i ? 'hidden sm:block' : ''}`} />)}
+          </div>
+        ) : reviews.length > PER_PAGE ? (
+          <Carrusel reviews={reviews} />
+        ) : (
+          <div className={`grid gap-4 ${rejilla}`}>{reviews.map(r => <Resena key={r.id} r={r} />)}</div>
+        )}
       </div>
     </section>
   );

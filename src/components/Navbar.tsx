@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import EstadoLocal from './EstadoLocal';
 
 /** Páginas que abren con foto a sangre: la barra flota encima hasta hacer scroll. */
 export const RUTAS_CON_FOTO = ['/', '/carta', '/nosotros'];
@@ -13,7 +14,7 @@ export default function Navbar() {
   const router   = useRouter();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -22,25 +23,27 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Cerrar el menú móvil al navegar a otra página
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  // Diálogo nativo: el navegador se ocupa del foco, de Escape y de bloquear el fondo.
+  const cerrarMenu = () => menuRef.current?.close();
 
-  // Bloquear el scroll del body mientras el menú móvil está abierto
+  // Si la ventana crece hasta la barra de escritorio, el menú abierto sobra.
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const alCrecer = () => { if (mq.matches) menuRef.current?.close(); };
+    mq.addEventListener('change', alCrecer);
+    return () => mq.removeEventListener('change', alCrecer);
+  }, []);
 
   const isAdmin = user?.role === 'admin';
-  const sobreFoto = RUTAS_CON_FOTO.includes(pathname) && !scrolled && !menuOpen;
+  const sobreFoto = RUTAS_CON_FOTO.includes(pathname) && !scrolled;
   const enlace = sobreFoto ? 'text-white/85 hover:text-white' : 'text-[#A8CCBA] hover:text-white';
 
   const navLinkContent = (href: string, label: string) => {
     const active = pathname === href;
     return (
       <Link
-        href={href}
-        className={`group relative px-1 py-2 text-[14px] font-semibold tracking-[0.3px] transition-colors ${
+        href={href} aria-current={active ? 'page' : undefined}
+        className={`group relative px-1 py-2 text-[15px] font-semibold transition-colors ${
           active ? 'text-white' : enlace
         }`}
       >
@@ -57,26 +60,20 @@ export default function Navbar() {
 
   const navLink = (href: string, label: string) => <li>{navLinkContent(href, label)}</li>;
 
-  // Enlace del menú móvil (fila ancha con buen área de toque)
-  const mobileLink = (href: string, label: string) => {
-    const active = pathname === href;
-    return (
+  const mobileLink = (href: string, label: string) => (
+    <li>
       <Link
-        href={href}
-        onClick={() => setMenuOpen(false)}
-        className={`flex items-center justify-between py-[14px] border-b border-white/10 text-[15px] font-semibold uppercase tracking-[0.5px] transition-colors ${
-          active ? 'text-[#C8DC2E]' : 'text-white hover:text-[#C8DC2E]'
-        }`}
+        href={href} onClick={cerrarMenu} aria-current={pathname === href ? 'page' : undefined}
+        className={`titulo block py-3 text-[clamp(32px,9.5vw,52px)] transition-colors ${pathname === href ? 'text-lime' : 'text-white hover:text-lime'}`}
       >
         {label}
-        <span className="text-white/30">→</span>
       </Link>
-    );
-  };
+    </li>
+  );
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 h-[72px] border-b transition-all duration-300 ${
+      className={`barra fixed top-0 inset-x-0 z-50 h-[72px] border-b transition-all duration-300 ${
         scrolled
           ? 'border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.28)]'
           : 'border-transparent'
@@ -105,34 +102,33 @@ export default function Navbar() {
               {isAdmin && (
                 <Link
                   href="/admin"
-                  className="text-[14px] font-semibold tracking-[0.3px] text-[#A8CCBA] hover:text-white transition-colors"
+                  className="text-[15px] font-semibold text-[#A8CCBA] hover:text-white transition-colors"
                 >
                   Panel
                 </Link>
               )}
               {!isAdmin && navLinkContent('/reservations/me', 'Mis reservas')}
-              <span className="hidden lg:block text-[13px] font-medium text-white px-3 py-[5px] rounded-full bg-white/10">
+              <span className="hidden lg:block text-[13px] font-medium text-white px-3 py-1.5 rounded-btn bg-white/10">
                 {user.name.split(' ')[0]}
               </span>
               <button
                 onClick={() => { logout(); router.push('/'); }}
-                className="px-4 py-[7px] rounded-full text-[12.5px] font-semibold border border-white/15 text-[#A8CCBA] hover:bg-white/5 hover:border-white/30 hover:text-white transition-all"
+                className="min-h-[44px] px-4 rounded-btn text-[14px] font-semibold border border-white/15 text-[#A8CCBA] hover:bg-white/5 hover:border-white/30 hover:text-white transition-all"
               >
                 Salir
               </button>
             </>
           ) : (
-            // Entrar y Reservar mesa unidos en una sola píldora
-            <div className="flex items-center rounded-full border border-white/15 overflow-hidden">
+            <div className="flex items-center gap-2">
               <Link
                 href="/login"
-                className="px-4 py-[9px] text-[14px] font-semibold text-[#A8CCBA] hover:bg-white/5 hover:text-white transition-colors"
+                className={`flex min-h-[44px] items-center px-4 text-[15px] font-semibold transition-colors ${enlace}`}
               >
                 Entrar
               </Link>
               <Link
                 href="/reservations"
-                className="btn-cta-shimmer-lime px-5 py-[9px] text-[14px] font-semibold text-[#172E22] hover:brightness-105 transition-all"
+                className="btn btn-lima btn-sm btn-cta-shimmer-lime"
               >
                 Reservar mesa
               </Link>
@@ -140,68 +136,48 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Botón hamburguesa — solo móvil/tablet */}
-        <button
-          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(o => !o)}
-          className="lg:hidden relative w-9 h-9 flex flex-col items-center justify-center gap-[5px] -mr-1"
-        >
-          <span className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300 ${menuOpen ? 'translate-y-[7px] rotate-45' : ''}`} />
-          <span className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
-          <span className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300 ${menuOpen ? '-translate-y-[7px] -rotate-45' : ''}`} />
+        <button type="button" aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menuRef.current?.showModal()}
+          className="-mr-2.5 grid h-11 w-11 place-content-center gap-[7px] lg:hidden">
+          <span className="block h-[2px] w-6 rounded-full bg-white" />
+          <span className="block h-[2px] w-6 rounded-full bg-white" />
         </button>
       </nav>
 
-      {/* Panel del menú móvil */}
-      {menuOpen && (
-        <>
-          <div
-            className="lg:hidden fixed inset-0 top-[72px] bg-black/40"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div className="lg:hidden absolute top-[72px] inset-x-0 bg-[#172E22] border-t border-white/10 shadow-[0_16px_32px_rgba(0,0,0,0.35)] px-5 sm:px-8 pt-2 pb-6">
-            {mobileLink('/nosotros', 'Nosotros')}
-            {mobileLink('/carta',    'Carta')}
-            {mobileLink('/contacto', 'Contacto')}
-            {user && !isAdmin && mobileLink('/reservations/me', 'Mis reservas')}
-            {user && isAdmin && mobileLink('/admin', 'Panel')}
+      {/* Menú móvil a pantalla completa */}
+      <dialog ref={menuRef} aria-label="Menú" className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest text-white">
+        <div className="flex min-h-full flex-col px-5 pb-8 sm:px-8">
+          <div className="flex h-[72px] shrink-0 items-center justify-between">
+            <Link href="/" onClick={cerrarMenu} className="font-heading text-[20px] font-bold uppercase tracking-[3px]">Marqués</Link>
+            <button type="button" aria-label="Cerrar menú" onClick={cerrarMenu} className="-mr-2.5 grid h-11 w-11 place-items-center">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m2 2 16 16M18 2 2 18" /></svg>
+            </button>
+          </div>
 
-            <div className="mt-5">
+          <nav aria-label="Menú principal" className="my-auto py-8">
+            <ul>
+              {mobileLink('/', 'Inicio')}
+              {mobileLink('/carta', 'Carta')}
+              {mobileLink('/nosotros', 'Nosotros')}
+              {mobileLink('/contacto', 'Contacto')}
+              {user && !isAdmin && mobileLink('/reservations/me', 'Mis reservas')}
+              {isAdmin && mobileLink('/admin', 'Panel')}
+            </ul>
+          </nav>
+
+          <div className="border-t border-white/15 pt-6">
+            <EstadoLocal className="text-lime" />
+            <p className="mt-1 text-forest-200">Gran Vía, 45, Madrid</p>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <Link href="/reservations" onClick={cerrarMenu} className="btn btn-lima !px-3">Reservar mesa</Link>
               {user ? (
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[14px] font-medium text-white px-4 py-2 rounded-full bg-white/10">
-                    {user.name.split(' ')[0]}
-                  </span>
-                  <button
-                    onClick={() => { logout(); setMenuOpen(false); router.push('/'); }}
-                    className="px-5 py-[11px] rounded-full text-[13px] font-semibold border border-white/20 text-white hover:bg-white/5 transition-all"
-                  >
-                    Cerrar sesión
-                  </button>
-                </div>
+                <button type="button" onClick={() => { cerrarMenu(); logout(); router.push('/'); }} className="btn btn-linea-clara !px-3">Cerrar sesión</button>
               ) : (
-                <div className="flex flex-col gap-3">
-                  <Link
-                    href="/reservations"
-                    onClick={() => setMenuOpen(false)}
-                    className="w-full text-center bg-[#C8DC2E] text-[#172E22] font-bold text-[14px] uppercase tracking-[0.3px] py-[14px] rounded-[3px] hover:brightness-105 transition-all"
-                  >
-                    Reservar mesa
-                  </Link>
-                  <Link
-                    href="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="w-full text-center border border-white/20 text-white font-semibold text-[14px] uppercase tracking-[0.3px] py-[13px] rounded-[3px] hover:bg-white/5 transition-all"
-                  >
-                    Entrar
-                  </Link>
-                </div>
+                <Link href="/login" onClick={cerrarMenu} className="btn btn-linea-clara !px-3">Entrar</Link>
               )}
             </div>
           </div>
-        </>
-      )}
+        </div>
+      </dialog>
     </header>
   );
 }

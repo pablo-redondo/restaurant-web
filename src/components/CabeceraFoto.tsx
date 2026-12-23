@@ -11,7 +11,7 @@ interface Props {
 export default function CabeceraFoto({ titulo, texto, encuadre }: Props) {
   return (
     <section className="relative flex h-[66svh] min-h-[460px] items-end overflow-hidden bg-noche">
-      <Image src="/hero.webp" alt="" fill priority sizes="(min-width: 768px) 100vw, 120vw" className="anim-fade-in max-md:origin-top-left max-md:scale-[1.18] object-cover" style={{ objectPosition: encuadre }} />
+      <div className="paralaje absolute inset-0"><Image src="/hero.webp" alt="" fill priority sizes="(min-width: 768px) 100vw, 120vw" className="anim-fade-in max-md:origin-top-left max-md:scale-[1.18] object-cover" style={{ objectPosition: encuadre }} /></div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,18,12,.72)_0%,rgba(8,18,12,0)_30%),linear-gradient(8deg,rgba(8,18,12,.94)_10%,rgba(8,18,12,.55)_45%,rgba(8,18,12,0)_78%)]" />
       <div className="margen relative w-full pb-12 sm:pb-16">
         <div className="sala">

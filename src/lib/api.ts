@@ -125,6 +125,8 @@ export const tablesApi = {
       `/api/tables${qs.toString() ? '?' + qs.toString() : ''}`
     );
   },
+  /** Todas las mesas activas, libres o no: con ellas se dibuja el plano de la sala. */
+  plano: (): Promise<{ tables: import('@/types').Table[]; total: number }> => tablesApi.list(),
   create: (data: { number: number; capacity: number; location?: string }) =>
     request<{ table: import('@/types').Table }>('/api/tables', {
       method: 'POST',

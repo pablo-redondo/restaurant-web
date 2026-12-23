@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import AuthShell from '@/components/AuthShell';
+import CampoContrasena from '@/components/CampoContrasena';
 
 function LoginForm() {
   const { login } = useAuth();
@@ -51,10 +52,9 @@ function LoginForm() {
 
         <div>
           <label htmlFor="login-password" className="campo-label">Contraseña</label>
-          <input
-            id="login-password" type="password" required autoComplete="current-password"
+          <CampoContrasena
+            id="login-password" required autoComplete="current-password"
             value={password} onChange={(e) => setPassword(e.target.value)}
-            className="campo"
           />
         </div>
 

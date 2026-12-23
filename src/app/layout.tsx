@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Syne, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { SITE_URL } from '@/lib/siteUrl';
@@ -47,6 +47,8 @@ export const metadata: Metadata = {
     images: ['/og.jpg'],
   },
 };
+
+export const viewport: Viewport = { themeColor: '#172E22' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

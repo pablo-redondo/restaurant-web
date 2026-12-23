@@ -46,16 +46,16 @@ export default function CartaPage() {
             </AnimateIn>
             <ul className="border-t border-forest/20">
               {platos.map(p => (
-                <li key={p.nombre} className="group border-b border-forest/20 py-6 sm:py-7">
+                <li key={p.nombre} className={`group border-b border-forest/20 py-6 sm:py-7 ${p.tag === 'Firma' ? 'firma -mx-5 my-3 !border-0 bg-forest px-5 sm:mx-0 sm:my-4 sm:rounded-card-lg sm:px-8 sm:!py-9' : ''}`}>
                   <div className="flex items-baseline justify-between gap-6">
-                    <h3 className="titulo text-[clamp(20px,2vw,27px)] !leading-[1.2] text-forest transition-colors duration-200 group-hover:text-[color:var(--acento)]">{p.nombre}</h3>
-                    <p className="titulo shrink-0 text-[clamp(20px,2vw,27px)] tabular-nums text-[color:var(--acento)]">{p.precio} €</p>
+                    <h3 className="titulo text-[clamp(20px,2vw,27px)] !leading-[1.2] text-forest transition-colors duration-200 group-hover:text-[color:var(--acento)] group-[.firma]:!text-white sm:group-[.firma]:text-[32px]">{p.nombre}</h3>
+                    <p className="titulo shrink-0 text-[clamp(20px,2vw,27px)] tabular-nums text-[color:var(--acento)] group-[.firma]:!text-lime sm:group-[.firma]:text-[32px]">{p.precio} €</p>
                   </div>
-                  <p className="mt-2 max-w-[38em] text-[16px] leading-[1.65] text-texto">
+                  <p className="mt-2 max-w-[38em] text-[16px] leading-[1.65] text-texto group-[.firma]:text-forest-100">
                     {p.desc}
                   </p>
                   {p.tag && (
-                    <p className={`mt-3 inline-block rounded-btn px-2.5 py-1 text-[14px] font-semibold ${p.tag === 'Firma' ? 'bg-forest text-lime' : 'bg-white text-forest'}`}>
+                    <p className={`mt-3 inline-block rounded-btn px-2.5 py-1 text-[14px] font-semibold ${p.tag === 'Firma' ? 'bg-lime text-forest' : 'bg-white text-forest'}`}>
                       {p.tag === 'Firma' ? 'Plato firma del chef' : p.tag}
                     </p>
                   )}
