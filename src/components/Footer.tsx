@@ -1,52 +1,43 @@
 import Link from 'next/link';
 import EstadoLocal from './EstadoLocal';
 
-const enlace = 'inline-flex min-h-[32px] items-center transition-colors hover:text-white';
+const enlace = 'inline-flex min-h-[44px] items-center transition-colors hover:text-white md:min-h-[32px]';
 
-/** El horario completo está en Contacto: aquí basta con saber si está abierto. */
+/** Dos líneas en escritorio. El horario completo está en Contacto: aquí basta con saber si está abierto. */
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="margen overflow-hidden bg-[#0F1F17] pt-14 text-[15px] leading-[1.6] text-forest-300 sm:pt-20">
+    <footer className="margen bg-[#0F1F17] py-7 text-[15px] leading-[1.5] text-forest-300">
       <div className="sala">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_.8fr_1fr_1.5fr]">
-          <div className="col-span-2 max-w-[340px] md:col-span-1">
-            <EstadoLocal className="text-[17px] text-lime" />
-            <p className="mt-3">Cocina de temporada con ingredientes de mercado, en el corazón de Madrid.</p>
+        <div className="flex flex-col gap-x-10 gap-y-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/" aria-label="Marqués, inicio" className="inline-flex min-h-[44px] items-center font-heading text-[19px] font-bold tracking-[.14em] text-white">MARQUÉS</Link>
+            <EstadoLocal className="text-[15px] text-lime" />
           </div>
-          <nav aria-label="Pie" className="flex flex-col items-start gap-1">
-            <Link href="/carta" className={enlace}>Carta</Link>
-            <Link href="/nosotros" className={enlace}>Nosotros</Link>
-            <Link href="/contacto" className={enlace}>Contacto</Link>
+          <nav aria-label="Pie" className="flex flex-wrap gap-x-4 text-[15px] sm:gap-x-7 sm:text-[16px] font-semibold text-white">
+            <Link href="/carta" className={`${enlace} hover:text-lime`}>Carta</Link>
+            <Link href="/nosotros" className={`${enlace} hover:text-lime`}>Nosotros</Link>
+            <Link href="/contacto" className={`${enlace} hover:text-lime`}>Contacto</Link>
+            <Link href="/reservations/me" className={`${enlace} hover:text-lime`}>Mis reservas</Link>
           </nav>
-          <nav aria-label="Reservas" className="flex flex-col items-start gap-1">
-            <Link href="/reservations" className={enlace}>Reservar mesa</Link>
-            <Link href="/reservations/me" className={enlace}>Mis reservas</Link>
-            <Link href="/contacto" className={enlace}>Horario</Link>
-          </nav>
-          <address className="col-span-2 not-italic sm:col-span-1">
-            <p className="py-1">Calle Gran Vía, 45, 28013 Madrid</p>
-            <p><a href="tel:+34910000000" className={enlace}>+34 91 000 0000</a></p>
-            {/* Sin enlace: el correo es inventado y el dominio podría ser de alguien. */}
-            <p className="py-1">info@marquesmadrid.es</p>
-          </address>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/15 pt-6">
-          <p>
-            &copy; {year} Restaurante ficticio. Es una demo de{' '}
-            <a href="https://pablo-redondo.dev" className="text-white underline underline-offset-4">Pablo Redondo</a>
-          </p>
-          <div className="flex gap-6">
+        <div className="mt-4 flex flex-col gap-x-10 border-t border-white/15 pt-4 xl:flex-row xl:items-center xl:justify-between">
+          <address className="flex flex-wrap items-center gap-x-5 not-italic">
+            <span className="w-full sm:w-auto">Calle Gran Vía, 45, Madrid</span>
+            <a href="tel:+34910000000" className={enlace}>+34 91 000 0000</a>
+            {/* Sin enlace: el correo es inventado y el dominio podría ser de alguien. */}
+            <span>info@marquesmadrid.es</span>
+          </address>
+          <div className="flex flex-wrap items-center gap-x-5">
+            <p>
+              &copy; {year} Demo de{' '}
+              <a href="https://pablo-redondo.dev" className="text-white underline underline-offset-4">Pablo Redondo</a>, restaurante ficticio
+            </p>
             <Link href="/privacidad" className={enlace}>Privacidad</Link>
             <Link href="/aviso-legal" className={enlace}>Aviso legal</Link>
           </div>
         </div>
-
-        {/* El rótulo, a todo el ancho */}
-        <svg viewBox="0 -42 1000 192" aria-hidden="true" className="mt-6 block w-full translate-y-[8%]">
-          <text x="500" y="148" textAnchor="middle" textLength="996" lengthAdjust="spacingAndGlyphs" fontSize="196" fontWeight="700" className="fill-forest font-heading">MARQUÉS</text>
-        </svg>
       </div>
     </footer>
   );

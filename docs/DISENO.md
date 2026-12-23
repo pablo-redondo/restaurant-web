@@ -12,7 +12,7 @@ Se revisaron las 16 pantallas a 360, 390, 768, 1024, 1440 y 1920 px, con las gu�
 |---|---|---|
 | Menú móvil desplegable | Pantalla completa, con el estado del local y las dos acciones | `<dialog>` nativo: foco, Escape y fondo bloqueado los pone el navegador |
 | Botones de la barra en píldora | Misma forma que el resto | Una sola forma de botón en toda la web |
-| Pie con el horario completo | Abierto o cerrado ahora, y el rótulo a todo el ancho | El horario salía dos veces seguidas en la portada y en Contacto |
+| Pie con el horario completo y, después, con el rótulo a todo el ancho | Dos líneas: marca, si está abierto ahora, enlaces, contacto y avisos legales | Ocupaba casi una pantalla y repetía lo que ya está en Contacto |
 | «Reservar mesa» fijo desde el principio en el móvil | Aparece al pasar la cabecera, y no en acceso ni registro | Repetía el botón que ya se veía |
 | Cambio de página en seco | Fundido breve; la barra no se mueve | View Transitions; sin soporte, cambia como antes |
 | Barra de lectura en JavaScript | CSS (`animation-timeline`) | No trabaja en cada evento de scroll |
