@@ -15,11 +15,11 @@ describe('resolveApiBaseUrl', () => {
     expect(resolveApiBaseUrl(undefined, '127.0.0.1')).toBe(LOCAL_API_URL);
   });
 
-  // La regresión que rompió el despliegue en Cloudflare: la variable solo estaba
-  // en vercel.json, que Cloudflare ignora, así que el sitio publicado quedaba
-  // pidiendo a localhost desde el navegador del visitante.
+  // La regresión que rompió el despliegue en Cloudflare: la variable no estaba
+  // definida allí, así que el sitio publicado quedaba pidiendo a localhost desde
+  // el navegador del visitante.
   it('cae a la API de producción en un host desplegado cuando no hay variable', () => {
-    for (const host of ['restaurant-web.workers.dev', 'restaurant-web-lilac.vercel.app', 'marques.com']) {
+    for (const host of ['restaurant-web.workers.dev', 'marques.pablo-redondo.dev']) {
       expect(resolveApiBaseUrl(undefined, host)).toBe(PRODUCTION_API_URL);
     }
   });

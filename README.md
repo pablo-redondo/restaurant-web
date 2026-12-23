@@ -49,7 +49,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 - Dashboard con ocupación, reservas del día y pendientes de confirmar.
 - Gestión de reservas (filtros, cambio de estado).
 - Gestión de mesas (alta, activar/desactivar por zona).
-- Moderación de reseñas.
+- Reseñas: nota media, reparto por estrellas, filtros y buscador.
 
 ## 🛠 Stack
 

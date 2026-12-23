@@ -14,7 +14,7 @@ return data as T;
 ```
 
 - Si `fetch()` falla a nivel de red (API caída, sin conexión, CORS, DNS) se lanza un `TypeError` crudo, no un objeto `{ error: string }` como espera el resto de la app.
-- Si el servidor responde con un cuerpo no-JSON (por ejemplo una página de error HTML de Render/Vercel en un 502/504), `res.json()` lanza un `SyntaxError` no controlado.
+- Si el servidor responde con un cuerpo no-JSON (por ejemplo una página de error HTML de Fly.io en un 502/504), `res.json()` lanza un `SyntaxError` no controlado.
 - Los componentes que hacen `catch (err) { setError((err as {error?:string})?.error ?? 'mensaje genérico') }` no se rompen gracias al `?.` defensivo, pero el mensaje mostrado nunca distingue "la API dijo que no" de "no hemos podido hablar con la API".
 
 **Recomendación**: en `request()`, envolver el `fetch` y el `res.json()` en su propio `try/catch` y normalizar siempre a `{ error: string }`, p. ej. `'No se pudo conectar con el servidor. Inténtalo de nuevo.'` cuando no hay respuesta JSON válida.

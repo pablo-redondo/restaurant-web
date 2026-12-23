@@ -2,10 +2,9 @@
  * Resolución de la URL base de la API.
  *
  * `NEXT_PUBLIC_API_URL` se hornea en el bundle durante el build, así que
- * depende por completo de que la plataforma de despliegue la inyecte. Definirla
- * solo en `vercel.json` no basta: ese fichero lo lee Vercel y nadie más —
- * Cloudflare Workers lo ignora—, con lo que el sitio publicado se quedaba
- * apuntando a `localhost` y ninguna petición llegaba a la API.
+ * depende por completo de que esté definida en Cloudflare al compilar. Una vez no
+ * lo estaba: el sitio publicado se quedó apuntando a `localhost` y ninguna
+ * petición llegaba a la API.
  *
  * Por eso la URL de producción vive también aquí, en el código: la variable de
  * entorno sigue mandando cuando existe (útil para apuntar a un entorno de
