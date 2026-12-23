@@ -36,7 +36,8 @@ export default function Footer() {
             <p className={titulo}>Dónde</p>
             <p>Calle Gran Vía, 45<br />28013 Madrid</p>
             <p className="mt-3"><a href="tel:+34910000000" className={enlace}>+34 91 000 0000</a></p>
-            <p><a href="mailto:info@marquesmadrid.es" className={enlace}>info@marquesmadrid.es</a></p>
+            {/* Sin enlace: el correo es inventado y el dominio podría ser de alguien. */}
+            <p>info@marquesmadrid.es</p>
           </address>
         </div>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3">

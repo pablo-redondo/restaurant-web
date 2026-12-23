@@ -30,7 +30,7 @@ const contactInfo = [
   {
     icon: <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8DC2E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
     label: 'Email',
-    content: <a href="mailto:info@marquesmadrid.es" className="hover:underline">info@marquesmadrid.es</a>,
+    content: <span>info@marquesmadrid.es</span>,
   },
   {
     icon: <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8DC2E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 4-2-4M9 14h.01M15 14h.01"/></svg>,
