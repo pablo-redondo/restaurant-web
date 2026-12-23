@@ -30,6 +30,7 @@ Se revisaron las 16 pantallas a 360, 390, 768, 1024, 1440 y 1920 px, con las gu�
 - **Mis reservas**: próxima visita destacada y fichas más compactas en el móvil.
 - **Detalle**: diálogo propio para cancelar, con el foco en «Mantenerla», en vez de `confirm()` y `alert()`.
 - **Acceso y registro**: foto también en el móvil y botón para ver la contraseña.
+- **Mi cuenta** (nueva, en la web y en el panel): cambiar la contraseña. En la cuenta de la demo explica por qué no se puede.
 - **404**: el cero es una mesa.
 - **Panel, reservas**: por debajo de 1280 px la tabla pasa a fichas. En el móvil, «Confirmar» y «Cancelar» quedaban fuera de la pantalla.
 - **Panel, mesas**: el mismo plano que ve el cliente.

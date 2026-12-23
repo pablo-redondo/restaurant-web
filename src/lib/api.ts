@@ -108,6 +108,11 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
     }),
+  changePassword: (current_password: string, new_password: string) =>
+    request<{ message: string }>('/api/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ current_password, new_password }),
+    }),
   me: () =>
     request<{ user: import('@/types').User }>('/api/auth/me'),
 };

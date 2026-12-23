@@ -48,6 +48,7 @@ Este repositorio **no es un ejercicio aislado**: es la mitad cliente de un siste
 - **Plano de la sala**: la mesa se elige sobre un plano de interior o terraza que distingue libres, ocupadas y demasiado pequeñas.
 - Registro / inicio de sesión con JWT persistido en `localStorage`.
 - "Mis reservas": próxima visita destacada, filtro por estado, detalle y cancelación con confirmación.
+- "Mi cuenta": cambio de contraseña, también en el panel. La cuenta compartida de la demo no puede cambiarla; lo impide la API.
 - Reseñas en carrusel: tres a la vez (una en el móvil), avance automático cada 10 segundos y botón de pausa.
 - Reseñas verificadas: solo puede reseñar quien tuvo una reserva confirmada; una reseña por reserva (reforzado también en la API).
 - Diseño responsive (móvil, tablet, escritorio) con menú a pantalla completa en el móvil y sin desbordes entre 360 y 1920 px.

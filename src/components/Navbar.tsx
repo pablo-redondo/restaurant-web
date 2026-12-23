@@ -35,6 +35,7 @@ export default function Navbar() {
   }, []);
 
   const isAdmin = user?.role === 'admin';
+  const cuenta = isAdmin ? '/admin/cuenta' : '/cuenta';
   const sobreFoto = RUTAS_CON_FOTO.includes(pathname) && !scrolled;
   const enlace = sobreFoto ? 'text-white/85 hover:text-white' : 'text-[#A8CCBA] hover:text-white';
 
@@ -108,9 +109,9 @@ export default function Navbar() {
                 </Link>
               )}
               {!isAdmin && navLinkContent('/reservations/me', 'Mis reservas')}
-              <span className="hidden lg:block text-[13px] font-medium text-white px-3 py-1.5 rounded-btn bg-white/10">
-                {user.name.split(' ')[0]}
-              </span>
+              <Link href={cuenta} title="Mi cuenta" className="flex min-h-[44px] items-center rounded-btn bg-white/10 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-white/20">
+                <span className="sr-only">Mi cuenta: </span>{user.name.split(' ')[0]}
+              </Link>
               <button
                 onClick={() => { logout(); router.push('/'); }}
                 className="min-h-[44px] px-4 rounded-btn text-[14px] font-semibold border border-white/15 text-[#A8CCBA] hover:bg-white/5 hover:border-white/30 hover:text-white transition-all"
@@ -161,6 +162,7 @@ export default function Navbar() {
               {mobileLink('/contacto', 'Contacto')}
               {user && !isAdmin && mobileLink('/reservations/me', 'Mis reservas')}
               {isAdmin && mobileLink('/admin', 'Panel')}
+              {user && mobileLink(cuenta, 'Mi cuenta')}
             </ul>
           </nav>
 

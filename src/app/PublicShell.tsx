@@ -7,7 +7,7 @@ import Navbar, { RUTAS_CON_FOTO } from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 /** Páginas con su propio formulario: ahí el botón fijo sobra o lo taparía. */
-const SIN_BOTON_FIJO = ['/reservations', '/login', '/register'];
+const SIN_BOTON_FIJO = ['/reservations', '/login', '/register', '/cuenta'];
 
 /** «Reservar mesa» siempre a mano en el móvil, una vez pasada la cabecera. */
 function BotonFijo() {

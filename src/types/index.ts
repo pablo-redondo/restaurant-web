@@ -3,6 +3,8 @@ export interface User {
   name: string;
   email: string;
   role: 'customer' | 'admin';
+  /** Cuenta compartida de la demo: no puede cambiar su contraseña. */
+  is_demo?: boolean;
   created_at: string;
 }
 
