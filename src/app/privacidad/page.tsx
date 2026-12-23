@@ -24,7 +24,7 @@ export default function PrivacidadPage() {
 
           <div>
             <h2 className={h2}>Qué se guarda</h2>
-            <p>Si creas una cuenta, el nombre, el correo y la contraseña, que no se guarda tal cual sino como un hash. Si reservas, el día, la hora, la mesa, los comensales y las notas. Las reseñas son públicas y salen con el nombre de tu cuenta.</p>
+            <p>Si creas una cuenta, el nombre, el correo y la contraseña, que no se guarda tal cual sino como un hash. Si reservas, el día, la hora, la mesa, los comensales y las notas. Las reseñas son públicas y salen con el nombre de tu cuenta. El panel de administración también está abierto para que se pueda probar: cualquiera que entre en él ve las reservas, con el nombre y el correo de quien las hizo.</p>
           </div>
 
           <div>
