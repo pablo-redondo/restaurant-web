@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import AvisoDemo from '@/components/AvisoDemo';
 import { tablesApi, reservationsApi, describeApiError } from '@/lib/api';
 import { fechaLarga, isoLocal } from '@/lib/fechas';
 import { ahoraEnMadrid, cierraElDia, horasReserva } from '@/lib/horario';
@@ -402,6 +403,7 @@ export default function ReservationsPage() {
               {step === 3 && selectedTable && (
                 <div className="tarjeta p-5 sm:p-8">
                   <h2 className="titulo titulo-md mb-6 text-forest">Confirmar reserva</h2>
+                  <AvisoDemo className="mb-6" />
                   <label htmlFor="reservation-notes" className="campo-label">Notas (opcional)</label>
                   <textarea id="reservation-notes" rows={4} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)}
                     className="campo resize-none" placeholder="Alergias, silla para bebé, una celebración..." />

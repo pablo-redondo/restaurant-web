@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import AuthShell from '@/components/AuthShell';
+import AvisoDemo from '@/components/AvisoDemo';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -34,6 +35,7 @@ export default function RegisterPage() {
   return (
     <AuthShell titulo="Crear cuenta" intro="Crea tu cuenta y haz tu primera reserva en un minuto.">
       <form onSubmit={handleSubmit} className="space-y-5">
+        <AvisoDemo>Pon una contraseña que no tengas en otro sitio.</AvisoDemo>
         {errors.length > 0 && (
           <div role="alert" className="aviso-error space-y-1">
             {errors.map((e, i) => <p key={i}>{e}</p>)}

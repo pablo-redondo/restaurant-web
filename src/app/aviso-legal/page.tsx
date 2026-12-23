@@ -3,11 +3,12 @@ import BackButton from '@/components/BackButton';
 
 export const metadata: Metadata = {
   title: 'Aviso legal',
-  description: 'Aviso legal e información sobre el titular del sitio web de Restaurante Marqués.',
+  description: 'Marqués es un restaurante ficticio: una demo del portfolio de Pablo Redondo.',
 };
 
+const h2 = 'titulo titulo-sm text-forest mb-3';
+
 export default function AvisoLegalPage() {
-  const year = new Date().getFullYear();
   return (
     <section className="bg-crema margen py-16 sm:py-[88px]">
       <div className="max-w-3xl mx-auto">
@@ -15,41 +16,23 @@ export default function AvisoLegalPage() {
           Aviso legal
         </h1>
 
-        <div className="space-y-8 text-texto text-[17px] leading-[1.8]">
+        <div className="prose-custom space-y-8 text-texto text-[17px] leading-[1.8]">
           <div>
-            <h2 className="titulo titulo-sm text-forest mb-3">1. Datos identificativos</h2>
-            <p>En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y Comercio Electrónico (LSSI-CE), se informa:</p>
-            <ul className="mt-3 space-y-1 ml-4 list-disc">
-              <li><strong className="text-[#172E22]">Titular:</strong> Restaurante Marqués S.L.</li>
-              <li><strong className="text-[#172E22]">CIF:</strong> B-00000000</li>
-              <li><strong className="text-[#172E22]">Domicilio social:</strong> Calle Gran Vía, 45, 28013 Madrid</li>
-              <li><strong className="text-[#172E22]">Email:</strong> info@marquesmadrid.es</li>
-              <li><strong className="text-[#172E22]">Teléfono:</strong> +34 91 000 0000</li>
-              <li><strong className="text-[#172E22]">Registro Mercantil:</strong> Madrid, Tomo 00000, Folio 00, Hoja M-000000</li>
-            </ul>
+            <h2 className={h2}>Quién está detrás</h2>
+            <p>Esta web es una demo hecha por Pablo Redondo para su portfolio. Contacto: <a href="mailto:pablo.redondo.costas@gmail.com" className="enlace">pablo.redondo.costas@gmail.com</a>.</p>
           </div>
 
           <div>
-            <h2 className="titulo titulo-sm text-forest mb-3">2. Objeto y ámbito de aplicación</h2>
-            <p>El presente Aviso Legal regula el acceso y uso del sitio web de Restaurante Marqués. El acceso al mismo implica la aceptación plena y sin reservas de las presentes condiciones.</p>
+            <h2 className={h2}>Todo es ficticio</h2>
+            <p>El restaurante, la dirección, el teléfono, el correo, la carta y los precios son inventados. Una reserva hecha aquí no te guarda mesa en ningún sitio.</p>
           </div>
 
           <div>
-            <h2 className="titulo titulo-sm text-forest mb-3">3. Propiedad intelectual</h2>
-            <p>Todos los contenidos del sitio web (textos, imágenes, diseño, logotipos) son propiedad de Restaurante Marqués S.L. o de terceros que han autorizado su uso. Queda prohibida su reproducción, distribución o comunicación pública sin autorización expresa y por escrito.</p>
+            <h2 className={h2}>Sin actividad comercial</h2>
+            <p>No se vende nada ni se cobra nada. La demo puede dejar de funcionar o borrar sus datos en cualquier momento.</p>
           </div>
 
-          <div>
-            <h2 className="titulo titulo-sm text-forest mb-3">4. Exclusión de garantías y responsabilidad</h2>
-            <p>Restaurante Marqués S.L. no garantiza la disponibilidad continua del sitio web ni la ausencia de errores en sus contenidos. La información sobre carta, horarios y precios puede variar sin previo aviso.</p>
-          </div>
-
-          <div>
-            <h2 className="titulo titulo-sm text-forest mb-3">5. Legislación aplicable</h2>
-            <p>Este Aviso Legal se rige por la legislación española. Para cualquier controversia derivada del acceso o uso de este sitio, las partes se someten a los Juzgados y Tribunales de Madrid.</p>
-          </div>
-
-          <p className="text-[15px] text-tenue border-t border-[#D8E2DC] pt-6">Última actualización: junio de {year}</p>
+          <p className="text-[15px] text-tenue border-t border-[#D8E2DC] pt-6">Última actualización: diciembre de 2026</p>
         </div>
 
         <div className="mt-12">

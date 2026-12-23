@@ -40,7 +40,10 @@ export default function Footer() {
           </address>
         </div>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-          <p>&copy; {year} Restaurante Marqués</p>
+          <p>
+            &copy; {year} Restaurante ficticio. Es una demo de{' '}
+            <a href="https://pablo-redondo.dev" className="text-white underline underline-offset-4">Pablo Redondo</a>
+          </p>
           <div className="flex gap-6">
             <Link href="/privacidad" className={enlace}>Privacidad</Link>
             <Link href="/aviso-legal" className={enlace}>Aviso legal</Link>
