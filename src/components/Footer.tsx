@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import EstadoLocal from './EstadoLocal';
+import Marca from '@/components/Marca';
 
 const enlace = 'inline-flex min-h-[44px] items-center transition-colors hover:text-white md:min-h-[32px]';
 
@@ -11,7 +12,7 @@ export default function Footer() {
       <div className="sala">
         <div className="flex flex-col gap-x-10 gap-y-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/" aria-label="Marqués, inicio" className="inline-flex min-h-[44px] items-center font-heading text-[19px] font-bold tracking-[.14em] text-white">MARQUÉS</Link>
+            <Link href="/" aria-label="Marqués, inicio" className="inline-flex min-h-[44px] items-center gap-3 font-heading text-[19px] font-bold tracking-[.14em] text-white"><Marca className="size-[26px]" />MARQUÉS</Link>
             <EstadoLocal className="text-[15px] text-lime" />
           </div>
           <nav aria-label="Pie" className="flex flex-wrap gap-x-4 text-[15px] sm:gap-x-7 sm:text-[16px] font-semibold text-white">

@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import EstadoLocal from './EstadoLocal';
+import Marca from './Marca';
 
 /** Páginas que abren con foto a sangre: la barra flota encima hasta hacer scroll. */
 export const RUTAS_CON_FOTO = ['/', '/carta', '/nosotros'];
@@ -86,8 +87,9 @@ export default function Navbar() {
       <nav className="px-5 sm:px-8 lg:px-[52px] h-full flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         <Link
           href="/"
-          className="lg:justify-self-start font-heading font-bold text-[20px] tracking-[3px] uppercase text-white "
+          className="lg:justify-self-start inline-flex items-center gap-3 font-heading font-bold text-[20px] tracking-[3px] uppercase text-white"
         >
+          <Marca className="size-[28px]" />
           MARQUÉS
         </Link>
 
@@ -148,7 +150,7 @@ export default function Navbar() {
       <dialog ref={menuRef} aria-label="Menú" className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest text-white">
         <div className="flex min-h-full flex-col px-5 pb-8 sm:px-8">
           <div className="flex h-[72px] shrink-0 items-center justify-between">
-            <Link href="/" onClick={cerrarMenu} className="font-heading text-[20px] font-bold uppercase tracking-[3px]">Marqués</Link>
+            <Link href="/" onClick={cerrarMenu} className="inline-flex items-center gap-3 font-heading text-[20px] font-bold uppercase tracking-[3px]"><Marca className="size-[28px]" />Marqués</Link>
             <button type="button" aria-label="Cerrar menú" onClick={cerrarMenu} className="-mr-2.5 grid h-11 w-11 place-items-center">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m2 2 16 16M18 2 2 18" /></svg>
             </button>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import Marca from '@/components/Marca';
 
 const NAV_MAIN = [
   { href: '/admin',              label: 'Hoy' },
@@ -43,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           menuOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <Link href="/admin" className="flex h-[72px] items-center border-b border-white/10 px-7 font-heading text-[20px] font-bold uppercase tracking-[4px]">Marqués</Link>
+        <Link href="/admin" className="flex h-[72px] items-center gap-3 border-b border-white/10 px-7 font-heading text-[20px] font-bold uppercase tracking-[4px]"><Marca className="size-[28px]" />Marqués</Link>
 
         <nav aria-label="Panel" className="flex flex-1 flex-col gap-1 p-3 pt-5">
           {NAV_MAIN.map(({ href, label }) => {
